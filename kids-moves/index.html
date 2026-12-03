@@ -1,0 +1,1269 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>يلا نتحرّك</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap">
+<style>
+/* Layout: one clean screen at a time. In a duel the arena is split: each player owns a colored half, the middle column holds only the task, timer and one control. The halves become the judge buttons. */
+:root{
+  --sky:#2F6BF0; --sky-deep:#1B45B5; --night:#141A3C;
+  --sun:#FFD23F; --pink:#FF5C8A; --leaf:#1FC777;
+  --ink:#1B1F3B; --paper:#FFFFFF; --soft:#EEF3FF; --muted:#5B6488; --mist:rgba(255,255,255,.72);
+  --display:"Baloo Bhaijaan 2","Tajawal","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+html,body{height:100%}
+body{background-color:var(--sky); background-image:radial-gradient(rgba(255,255,255,.12) 2px,transparent 2.5px); background-size:34px 34px; color:var(--paper); font-family:var(--display); direction:rtl; overflow-x:hidden; transition:background-color .4s}
+body:not(.arena-mode){background-color:var(--sky); background-image:
+  radial-gradient(circle at 12% 18%, rgba(255,255,255,.22) 0 90px, transparent 91px),
+  radial-gradient(circle at 88% 12%, rgba(255,210,63,.35) 0 70px, transparent 71px),
+  radial-gradient(circle at 92% 78%, rgba(255,92,138,.28) 0 120px, transparent 121px),
+  radial-gradient(circle at 6% 86%, rgba(31,199,119,.28) 0 110px, transparent 111px),
+  radial-gradient(rgba(255,255,255,.14) 2px, transparent 2.5px),
+  linear-gradient(180deg, #4A86FF 0%, #2F6BF0 55%, #3A5BE8 100%);
+  background-size:auto,auto,auto,auto,34px 34px,auto; background-attachment:fixed}
+.deco{position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden}
+.deco span{position:absolute; font-size:clamp(34px,5vw,64px); opacity:.55; animation:floaty 7s ease-in-out infinite}
+.deco span:nth-child(2n){animation-duration:9s; animation-delay:-2s}
+.deco span:nth-child(3n){animation-duration:11s; animation-delay:-4s}
+@keyframes floaty{50%{transform:translateY(-22px) rotate(8deg)}}
+body.arena-mode .deco{display:none}
+#app{position:relative; z-index:1}
+body.arena-mode{background-color:var(--night); background-image:radial-gradient(rgba(255,255,255,.06) 2px,transparent 2.5px)}
+#app{min-height:100%; height:100%; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px)); padding-block:14px; box-sizing:border-box; display:flex; flex-direction:column}
+section{flex:1; display:flex; flex-direction:column; gap:14px; min-height:0}
+#setup,#end{overflow-y:auto}
+h1,h2,h3{margin:0; line-height:1.1; text-wrap:balance}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+:focus-visible{outline:4px solid var(--sun); outline-offset:3px}
+
+.btn{border:0; border-radius:22px; padding:14px 30px; font-size:clamp(20px,2.6vw,30px); font-weight:800; color:var(--ink); background:var(--sun); box-shadow:0 7px 0 #C99A00; transition:transform .08s, box-shadow .08s; display:inline-flex; align-items:center; gap:10px; justify-content:center}
+.btn:active{transform:translateY(5px); box-shadow:0 2px 0 #C99A00}
+.btn.go{background:var(--leaf); color:var(--paper); box-shadow:0 7px 0 #0F8A50}
+.btn.go:active{box-shadow:0 2px 0 #0F8A50}
+.btn.pink{background:var(--pink); color:var(--paper); box-shadow:0 7px 0 #C2335E}
+.btn.ghost{background:var(--soft); color:var(--sky-deep); box-shadow:0 7px 0 #C4D1F2}
+.btn.dark{background:rgba(255,255,255,.14); color:var(--paper); box-shadow:0 7px 0 rgba(0,0,0,.35)}
+.btn.small{font-size:18px; padding:10px 18px; border-radius:16px}
+.btn.big{font-size:clamp(28px,4vw,44px); padding:18px 54px; border-radius:28px}
+
+/* ---------- Setup ---------- */
+.setup-wrap{max-width:820px; width:100%; margin:0 auto; display:flex; flex-direction:column; gap:18px; padding-bottom:8px}
+.hero{text-align:center; padding-top:6px}
+.logo{font-size:clamp(52px,10vw,104px); font-weight:800; color:var(--sun); text-shadow:0 6px 0 var(--sky-deep); line-height:1; transform:rotate(-2deg)}
+.tag{font-size:clamp(17px,2.2vw,22px); font-weight:700; color:var(--mist); margin-top:8px}
+.panel{background:var(--paper); color:var(--ink); border-radius:28px; padding:20px; box-shadow:0 10px 0 var(--sky-deep); display:flex; flex-direction:column; gap:12px}
+.panel-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap}
+.panel h2{font-size:28px}
+.count{font-size:17px; font-weight:800; color:var(--paper); background:var(--sky); padding:2px 14px; border-radius:999px}
+.count.soft{background:var(--soft); color:var(--muted)}
+.hint{font-size:15px; color:var(--muted); margin:0}
+
+/* Player cards */
+.players{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px}
+.pcard{position:relative; display:flex; flex-direction:column; align-items:center; gap:8px; padding:14px 10px 12px; border-radius:24px; background:var(--soft)}
+.avatar{width:104px; height:104px; border-radius:50%; border:0; background:var(--paper); box-shadow:0 0 0 6px var(--c), 0 6px 0 6px color-mix(in srgb, var(--c) 70%, #000); font-size:60px; line-height:1; display:grid; place-items:center; padding:0; overflow:hidden; transition:transform .12s}
+.avatar:active{transform:scale(.94)}
+.avatar .ph{width:100%; height:100%; box-shadow:none; border-radius:50%}
+.cam{position:absolute; top:84px; inset-inline-start:calc(50% + 26px); width:42px; height:42px; border-radius:50%; border:3px solid var(--paper); background:var(--sun); font-size:20px; line-height:1; padding:0; box-shadow:0 3px 0 #C99A00}
+.del{position:absolute; top:8px; inset-inline-end:8px; width:32px; height:32px; border-radius:50%; border:0; background:var(--paper); color:var(--muted); font-size:20px; font-weight:800; line-height:1; padding:0}
+.del:hover{color:var(--pink)}
+.pcard input{width:100%; box-sizing:border-box; text-align:center; font-size:22px; font-weight:800; padding:8px 10px; border-radius:14px; border:3px solid transparent; color:var(--ink); background:var(--paper); margin-top:8px}
+.pcard input:focus{border-color:var(--c); outline:none}
+.unphoto{border:0; background:none; color:var(--muted); font-size:14px; font-weight:700; text-decoration:underline; padding:0; margin-top:-4px}
+.addcard{border:3px dashed #C4D1F2; background:transparent; border-radius:24px; color:var(--sky); font-size:20px; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:120px}
+.addcard b{font-size:56px; line-height:1}
+.addcard:hover{background:var(--soft)}
+
+/* Adults: compact chips */
+.adults{display:flex; flex-wrap:wrap; gap:10px}
+.achip{display:flex; align-items:center; gap:6px; background:var(--soft); border-radius:999px; padding:4px 6px 4px 8px}
+.achip .emo{border:0; background:var(--paper); width:42px; height:42px; border-radius:50%; font-size:24px; padding:0}
+.achip input{width:7.5em; font-size:19px; font-weight:800; border:0; background:transparent; color:var(--ink); padding:6px 2px}
+.achip input:focus{outline:none; border-bottom:3px solid var(--sky)}
+.achip .x{border:0; background:none; color:var(--muted); font-size:20px; font-weight:800; width:30px; height:30px; padding:0}
+.addchip{border:3px dashed #C4D1F2; background:transparent; color:var(--sky); border-radius:999px; font-size:18px; font-weight:800; padding:8px 18px}
+
+/* Settings (collapsed) */
+.settings summary{list-style:none; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:24px; font-weight:800}
+.settings summary::-webkit-details-marker{display:none}
+.settings summary::after{content:"▾"; font-size:22px; color:var(--muted); transition:transform .2s}
+.settings[open] summary::after{transform:rotate(180deg)}
+.settings .sum{font-size:16px; color:var(--muted); font-weight:700; margin-inline-start:auto}
+.set-body{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; padding-top:12px}
+.toggles{display:flex; flex-direction:column; gap:10px}
+.opt{display:flex; flex-direction:column; gap:6px; font-size:16px; color:var(--muted); font-weight:700}
+.opt select{font-size:20px; padding:8px 12px; border-radius:14px; border:3px solid var(--soft); color:var(--ink); background:var(--paper)}
+.toggle{display:flex; align-items:center; gap:10px; font-size:18px; color:var(--ink); font-weight:700}
+.toggle input{width:24px; height:24px; accent-color:var(--leaf)}
+.file{display:flex; flex-direction:column; gap:6px; font-size:16px; color:var(--ink); font-weight:700}
+.file input{font-size:14px; max-width:100%; color:var(--muted)}
+
+.ph{width:1em; height:1em; border-radius:50%; object-fit:cover; display:inline-block; vertical-align:middle; background:var(--soft); box-shadow:0 0 0 .04em rgba(255,255,255,.9)}
+.side .members .ph,.chip .ph{width:1.15em; height:1.15em}
+/* Camera booth */
+.booth{position:fixed; inset:0; z-index:80; background:rgba(14,18,44,.92); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.booth h3{font-size:clamp(26px,3.6vw,40px); color:var(--paper); text-align:center}
+.lens{position:relative; width:min(70vmin,420px); aspect-ratio:1; border-radius:50%; overflow:hidden; box-shadow:0 0 0 8px var(--c,var(--sun)), 0 0 60px rgba(0,0,0,.5); background:#000}
+.lens video{width:100%; height:100%; object-fit:cover; transform:scaleX(-1)}
+.lens .cd{position:absolute; inset:0; display:grid; place-items:center; font-size:clamp(90px,22vmin,170px); font-weight:800; color:var(--paper); text-shadow:0 6px 20px rgba(0,0,0,.6)}
+.lens .flash{position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none}
+.lens .flash.on{animation:flash .5s ease-out}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+.booth .row{display:flex; gap:12px; flex-wrap:wrap; justify-content:center}
+.booth .link{border:0; background:none; color:var(--mist); font-size:18px; font-weight:700; text-decoration:underline}
+
+/* Sticky start */
+.start-bar{position:sticky; bottom:0; display:flex; flex-direction:column; align-items:center; gap:8px; padding-block:14px 4px; background:none; margin-top:-8px; filter:drop-shadow(0 10px 18px rgba(20,30,90,.35))}
+.err{color:var(--paper); background:var(--pink); border-radius:16px; padding:10px 16px; font-weight:800; font-size:18px; margin:0; text-align:center}
+
+/* ---------- HUD ---------- */
+.hud{display:flex; align-items:center; justify-content:space-between; gap:10px; position:relative; z-index:20}
+.round{font-size:clamp(18px,2.2vw,26px); font-weight:800; background:rgba(255,255,255,.12); padding:4px 18px; border-radius:999px; color:var(--mist); min-height:1.4em}
+.menu-btn{border:0; width:46px; height:46px; border-radius:14px; background:rgba(255,255,255,.12); color:var(--paper); font-size:24px; line-height:1}
+.menu{position:absolute; top:54px; left:0; background:var(--paper); color:var(--ink); border-radius:20px; padding:8px; box-shadow:0 16px 40px rgba(0,0,0,.35); display:flex; flex-direction:column; min-width:220px}
+.menu button{border:0; background:none; text-align:right; font-size:20px; font-weight:700; padding:10px 14px; border-radius:12px; color:var(--ink)}
+.menu button:hover{background:var(--soft)}
+#screen{flex:1; min-height:0; position:relative; display:flex; flex-direction:column}
+
+/* ---------- Centered info screens ---------- */
+.center{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(10px,2vh,22px); text-align:center; padding-block:10px}
+.big-icon{font-size:clamp(90px,18vh,200px); line-height:1}
+.title{font-size:clamp(34px,6vw,76px); font-weight:800; line-height:1.12; max-width:20ch; text-wrap:balance}
+.lead{font-size:clamp(20px,2.8vw,32px); color:var(--mist); font-weight:700; max-width:30ch; text-wrap:balance}
+.matchup{display:flex; align-items:center; gap:14px; flex-wrap:wrap; justify-content:center}
+.pchip{display:inline-flex; align-items:center; gap:8px; background:var(--c); color:var(--paper); border-radius:999px; padding:4px 20px 4px 14px; font-size:clamp(20px,2.6vw,30px); font-weight:800}
+.pchip .em{font-size:1.4em; line-height:1}
+.vs-small{font-weight:800; color:var(--sun); font-size:clamp(20px,2.6vw,30px)}
+.steps{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px; width:min(100%,680px)}
+.steps li{display:flex; align-items:center; gap:16px; background:rgba(255,255,255,.1); border-radius:22px; padding:12px 18px; font-size:clamp(22px,3vw,36px); font-weight:800; text-align:right; animation:rise .5s both}
+.steps li b{flex:none; width:1.7em; height:1.7em; border-radius:50%; background:var(--sun); color:var(--ink); display:grid; place-items:center; font-size:.85em}
+@keyframes rise{from{transform:translateY(20px); opacity:0}}
+.ready{animation:breathe 1.4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.06)}}
+
+/* ---------- Arena ---------- */
+.arena{flex:1; min-height:0; display:grid; grid-template-columns:1fr minmax(240px,min(36vw,480px)) 1fr; grid-template-areas:"a mid b"; gap:clamp(10px,1.6vw,20px)}
+.side{grid-area:a; background:var(--c); border-radius:36px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:16px; position:relative; transition:opacity .3s, transform .3s, filter .3s, box-shadow .3s; box-shadow:inset 0 -12px 0 rgba(0,0,0,.18); border:0; color:var(--paper); font:inherit; min-width:0; cursor:default}
+.side.b{grid-area:b}
+.side .em{font-size:clamp(90px,20vh,220px); line-height:1; transition:transform .2s}
+.side .nm{font-size:clamp(30px,4.6vw,64px); font-weight:800; overflow-wrap:anywhere; text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.side .members{display:flex; flex-wrap:wrap; gap:8px; justify-content:center}
+.side .members span{background:rgba(255,255,255,.22); border-radius:999px; padding:2px 14px; font-size:clamp(18px,2.4vw,28px); font-weight:800}
+.side.dim{opacity:.28; filter:grayscale(.7); transform:scale(.94)}
+.side.on{box-shadow:inset 0 -12px 0 rgba(0,0,0,.18), 0 0 0 6px var(--sun), 0 0 60px rgba(255,210,63,.45)}
+.side.on .em{animation:bounce .8s ease-in-out infinite}
+@keyframes bounce{50%{transform:translateY(-14px)}}
+.side.pick{cursor:pointer; animation:pickpulse 1.2s ease-in-out infinite}
+.side.pick:hover{transform:scale(1.03)}
+.side.pick::after{content:"👆 اكبس هون"; position:absolute; bottom:18px; font-size:clamp(18px,2.2vw,26px); font-weight:800; background:rgba(0,0,0,.22); padding:2px 16px; border-radius:999px}
+@keyframes pickpulse{50%{box-shadow:inset 0 -12px 0 rgba(0,0,0,.18), 0 0 0 8px rgba(255,255,255,.75)}}
+.side.win{box-shadow:inset 0 -12px 0 rgba(0,0,0,.18), 0 0 0 8px var(--sun)}
+.side.in-r{animation:inR .6s cubic-bezier(.2,1.4,.5,1) both} .side.in-l{animation:inL .6s cubic-bezier(.2,1.4,.5,1) both}
+@keyframes inR{from{transform:translateX(50vw)}} @keyframes inL{from{transform:translateX(-50vw)}}
+.mid{grid-area:mid; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(10px,2vh,20px); text-align:center; min-width:0}
+.mid .icon{font-size:clamp(64px,12vh,130px); line-height:1}
+.mid .say{font-size:clamp(26px,3.6vw,48px); font-weight:800; line-height:1.15; text-wrap:balance}
+.mid .note{font-size:clamp(18px,2.2vw,26px); color:var(--mist); font-weight:700; text-wrap:balance}
+.vs-mark{font-size:clamp(64px,10vw,130px); font-weight:800; color:var(--sun); text-shadow:0 6px 0 rgba(0,0,0,.35); animation:slam .5s .45s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes slam{from{transform:scale(4); opacity:0}}
+.controls{display:flex; flex-wrap:wrap; gap:12px; justify-content:center}
+
+.timer{position:relative; width:clamp(120px,19vh,190px); height:clamp(120px,19vh,190px); flex:none}
+.timer svg{width:100%; height:100%; transform:rotate(-90deg)}
+.timer .track{stroke:rgba(255,255,255,.14)} .timer .bar{stroke:var(--leaf); transition:stroke .3s}
+.timer.warn .bar{stroke:var(--sun)} .timer.hot .bar{stroke:var(--pink)}
+.timer span{position:absolute; inset:0; display:grid; place-items:center; font-size:clamp(44px,7vh,72px); font-weight:800; font-variant-numeric:tabular-nums}
+.timer.hot span{color:var(--pink); animation:thump .5s ease-in-out infinite}
+@keyframes thump{50%{transform:scale(1.15)}}
+.watch{font-size:clamp(64px,12vh,130px); font-weight:800; font-variant-numeric:tabular-nums; line-height:1; color:var(--sun)}
+.beats{display:flex; gap:10px; flex-wrap:wrap; justify-content:center}
+.beat{font-size:clamp(46px,8vh,84px); line-height:1; padding:10px; border-radius:22px; background:rgba(255,255,255,.1); transition:transform .1s, background .1s}
+.beat.on{background:var(--sun); transform:scale(1.25)}
+.tie{border:3px solid rgba(255,255,255,.4); background:transparent; color:var(--paper); font-size:clamp(20px,2.4vw,28px); font-weight:800; padding:8px 26px; border-radius:999px}
+.tie:hover{background:rgba(255,255,255,.12)}
+
+.overlay{position:absolute; inset:0; z-index:15; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; border-radius:36px; text-align:center}
+.overlay.count{background:rgba(20,26,60,.92); font-size:clamp(140px,34vh,320px); font-weight:800; color:var(--sun)}
+.overlay.count b{animation:zoom .9s ease-out}
+@keyframes zoom{from{transform:scale(2.2); opacity:0}30%{opacity:1}to{transform:scale(1)}}
+.overlay.monster{background:#F04545}
+.overlay.monster .em{font-size:clamp(130px,28vh,260px); line-height:1; animation:thump .4s infinite}
+.overlay.monster b{font-size:clamp(44px,7vw,90px)}
+#screen.shake{animation:shake .4s linear 3}
+@keyframes shake{25%{transform:translateX(-10px) rotate(-1deg)}75%{transform:translateX(10px) rotate(1deg)}}
+
+.side .tally{font-size:clamp(22px,3vw,38px); letter-spacing:2px; min-height:1.2em}
+/* ---------- Result ---------- */
+.winner{display:flex; flex-direction:column; align-items:center; gap:4px; background:var(--c); border-radius:40px; padding:18px 44px 24px; box-shadow:0 0 0 8px var(--sun), 0 0 80px rgba(255,210,63,.4); animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+.winner .em{font-size:clamp(90px,18vh,180px); line-height:1}
+.winner .nm{font-size:clamp(34px,5vw,64px); font-weight:800}
+@keyframes pop{from{transform:scale(.3)}}
+.jars{display:flex; flex-wrap:wrap; gap:12px; justify-content:center}
+.jar{border-radius:24px; padding:8px 16px 10px; min-width:110px; display:flex; flex-direction:column; align-items:center; background:rgba(255,255,255,.1); border:4px solid transparent}
+.jar .em{font-size:36px; line-height:1.1}
+.jar .nm{font-size:20px; font-weight:800}
+.jar .st{font-size:24px; font-weight:800; font-variant-numeric:tabular-nums; color:var(--sun)}
+.jar.got{border-color:var(--c)}
+.jar.bump{animation:bump .4s}
+@keyframes bump{50%{transform:scale(1.18)}}
+.fly{position:fixed; z-index:50; font-size:56px; pointer-events:none; left:0; top:0}
+
+.result{gap:clamp(8px,1.6vh,16px)}
+.podium{display:flex; align-items:flex-end; justify-content:center; gap:clamp(16px,4vw,48px)}
+.podium .winner{position:relative; padding:14px 34px 18px}
+.podium .winner .em{font-size:clamp(70px,13vh,140px)}
+.podium .winner .nm{font-size:clamp(28px,4vw,48px)}
+.wcrown{position:absolute; top:-.55em; left:50%; transform:translateX(-50%) rotate(-10deg); font-size:clamp(44px,7vh,72px); animation:crownIn .8s .3s cubic-bezier(.3,1.6,.5,1) both}
+.brave{display:flex; flex-direction:column; align-items:center; gap:2px; background:var(--c); border-radius:30px; padding:10px 22px 12px; opacity:.95; animation:pop .6s .2s cubic-bezier(.3,1.6,.5,1) both}
+.brave .em{font-size:clamp(44px,8vh,80px); line-height:1}
+.brave .nm{font-size:clamp(20px,2.6vw,30px); font-weight:800}
+.badge-b{font-size:clamp(14px,1.8vw,19px); font-weight:800; background:rgba(0,0,0,.2); border-radius:999px; padding:2px 12px}
+.race{width:min(100%,920px); display:flex; flex-direction:column; gap:clamp(4px,1vh,10px)}
+.lane{--h:clamp(34px,calc(40vh / var(--n)),64px)}
+.track{position:relative; height:var(--h); border-radius:999px; background:repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 22px, rgba(255,255,255,.12) 22px 44px); box-shadow:inset 0 0 0 3px color-mix(in srgb, var(--c) 70%, transparent)}
+.flag{position:absolute; inset-inline-end:8px; top:50%; transform:translateY(-50%); font-size:calc(var(--h) * .62); line-height:1}
+.runner{position:absolute; top:50%; right:calc(4px + (100% - var(--h) - 60px) * var(--p)); transform:translateY(-50%); display:flex; align-items:center; gap:6px; transition:right .55s cubic-bezier(.3,1.4,.5,1); direction:rtl}
+html[dir="ltr"] .runner{direction:rtl}
+.runner .av{width:var(--h); height:var(--h); border-radius:50%; background:var(--paper); box-shadow:0 0 0 4px var(--c); display:grid; place-items:center; font-size:calc(var(--h) * .7); line-height:1; overflow:hidden}
+.runner .av .ph{width:100%; height:100%; box-shadow:none}
+.runner .st{min-width:1.6em; text-align:center; font-size:calc(var(--h) * .5); font-weight:800; color:var(--ink); background:var(--sun); border-radius:999px; padding:0 8px; font-variant-numeric:tabular-nums}
+.runner.lead::before{content:"👑"; position:absolute; top:calc(var(--h) * -.55); right:calc(var(--h) * .15); font-size:calc(var(--h) * .55)}
+.runner.bump .av{animation:bump .4s}
+.lane.moved .track{box-shadow:inset 0 0 0 3px var(--c), 0 0 0 4px var(--sun), 0 0 30px rgba(255,210,63,.5)}
+.lane{position:relative}
+.lane.moved .runner .st::after{content:" ⬆️"}
+.card{width:min(80%,400px); aspect-ratio:3/4; max-height:54vh; border-radius:32px; background:var(--pink); color:var(--paper); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:20px; box-shadow:0 12px 0 #C2335E; animation:flip .8s ease-out both; box-sizing:border-box}
+.card .em{font-size:clamp(80px,14vh,140px); line-height:1}
+.card b{font-size:clamp(30px,4.4vw,52px); text-wrap:balance}
+@keyframes flip{from{transform:perspective(800px) rotateY(180deg) scale(.6)}}
+
+.heroes{display:flex; gap:clamp(20px,4vw,50px); justify-content:center; flex-wrap:wrap; padding-top:30px}
+.hero-card{display:flex; flex-direction:column; align-items:center; gap:6px; animation:pop .8s cubic-bezier(.3,1.6,.5,1) both}
+.hero-pic{position:relative; width:clamp(160px,30vh,280px); aspect-ratio:1; border-radius:50%; background:var(--paper); box-shadow:0 0 0 10px var(--c), 0 0 0 18px var(--sun), 0 0 90px rgba(255,210,63,.6); display:grid; place-items:center; font-size:clamp(100px,19vh,180px); line-height:1}
+.hero-pic .ph{width:100%; height:100%; box-shadow:none}
+.hero-pic .crown-top{position:absolute; top:-0.62em; left:50%; transform:translateX(-50%) rotate(-12deg); font-size:clamp(70px,12vh,120px); filter:drop-shadow(0 6px 6px rgba(0,0,0,.3)); animation:crownIn 1s .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes crownIn{from{transform:translate(-50%,-120px) rotate(-40deg); opacity:0}}
+.hero-name{font-size:clamp(34px,5.5vw,70px); font-weight:800; color:var(--paper); text-shadow:0 5px 0 var(--sky-deep); margin-top:10px}
+.hero-sub{font-size:clamp(20px,2.6vw,30px); font-weight:800; color:var(--sun)}
+.end-title{font-size:clamp(44px,8vw,90px); font-weight:800; color:var(--sun); text-align:center; text-shadow:0 6px 0 var(--sky-deep)}
+.crowns{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; max-width:1100px; width:100%; margin:0 auto}
+.crown{background:var(--paper); color:var(--ink); border-radius:28px; padding:20px; box-shadow:0 10px 0 var(--sky-deep); display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; animation:pop .6s cubic-bezier(.3,1.6,.5,1) both; border-top:10px solid var(--c)}
+.crown .c{font-size:44px} .crown .em{font-size:64px; line-height:1}
+.crown .nm{font-size:30px; font-weight:800}
+.crown .ttl{font-size:22px; font-weight:800; color:var(--pink)}
+.crown .st{font-size:22px; font-weight:800; color:#A87700}
+.end-actions{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; padding-bottom:12px}
+.confetti{position:fixed; top:-60px; font-size:34px; pointer-events:none; z-index:60; animation:fall 2.8s linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+
+@media (max-width:700px){
+  .arena{grid-template-columns:1fr 1fr; grid-template-areas:"a b" "mid mid"; grid-template-rows:auto 1fr}
+  .side{padding:12px; border-radius:26px} .side .em{font-size:clamp(56px,12vh,100px)} .side .nm{font-size:26px}
+  .side.pick::after{font-size:16px; bottom:8px}
+  .jar{min-width:84px; padding:6px 10px} .jar .em{font-size:28px} .jar .nm{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){ *{animation:none!important; transition:none!important} }
+</style>
+
+<div class="deco" aria-hidden="true">
+  <span style="top:8%;left:4%">☁️</span><span style="top:22%;right:5%">⭐</span><span style="top:48%;left:2%">🎈</span>
+  <span style="top:70%;right:3%">🎈</span><span style="bottom:6%;left:10%">⭐</span><span style="top:4%;right:22%">☁️</span>
+  <span style="bottom:14%;right:18%">✨</span><span style="top:36%;right:2%">🌈</span>
+</div>
+<div id="app">
+  <section id="setup">
+    <div class="setup-wrap">
+      <header class="hero">
+        <div class="logo">يلا نتحرّك!</div>
+        <div class="tag">مبارزات حركة ونجوم للأطفال من ٣ سنين وفوق</div>
+      </header>
+
+      <div class="panel">
+        <div class="panel-head"><h2>مين بيلعب؟</h2><span class="count" id="kidCount"></span></div>
+        <p class="hint">اكبس عالحيوان لتغيّره، أو 📷 لتصوّر الطفل. الصور بتضل على هالجهاز بس.</p>
+        <input type="file" id="photoIn" accept="image/*" capture="user" hidden>
+        <div class="players" id="kidList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>الكبار</h2><span class="count soft">للمفاجأة «الكبار بيلعبوا!»</span></div>
+        <div class="adults" id="adultList"></div>
+      </div>
+
+      <details class="panel settings">
+        <summary><span>⚙️ الإعدادات</span><span class="sum" id="setSum"></span></summary>
+        <div class="set-body">
+          <label class="opt">عدد الجولات
+            <select id="rounds"><option>8</option><option selected>12</option><option>16</option><option>20</option></select>
+          </label>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="voiceOn"> صوت يحكي التعليمات</label>
+            <label class="toggle"><input type="checkbox" id="sfxOn" checked> مؤثرات</label>
+            <label class="toggle"><input type="checkbox" id="monsterOn"> مفاجأة «الوحش صحي!»</label>
+          </div>
+          <label class="file">🎶 غيّر أغنية اللوبي<input type="file" id="lobbyFile" accept="audio/*"></label>
+          <label class="file">🎵 غيّر أغنية اللعبة<input type="file" id="songFile" accept="audio/*"></label>
+          <p class="hint">أوضح صوت عربي للتعليمات بيكون على متصفح Edge.</p>
+        </div>
+      </details>
+    </div>
+    <div class="start-bar">
+      <p class="err" id="setupErr" hidden></p>
+      <button class="btn go big" id="startBtn">يلا نبلّش! ▶</button>
+    </div>
+  </section>
+
+  <section id="play" hidden>
+    <div class="hud">
+      <div class="round" id="roundLbl"></div>
+      <button class="menu-btn" id="menuBtn" aria-label="القائمة" aria-expanded="false">⋯</button>
+      <div class="menu" id="menu" hidden>
+        <button id="skipBtn">⏭ تخطّي الجولة</button>
+        <button id="muteBtn">🔇 كتم الصوت</button>
+        <button id="fsBtn">⛶ ملء الشاشة</button>
+        <button id="quitBtn">✕ إنهاء اللعبة</button>
+      </div>
+    </div>
+    <div id="screen"></div>
+  </section>
+
+  <section id="end" hidden>
+    <div class="heroes" id="heroes"></div>
+    <div class="end-title">كلكم أبطال! 🏆</div>
+    <div class="crowns" id="crowns"></div>
+    <div class="end-actions">
+      <button class="btn go" id="againBtn">العبوا كمان مرة 🔁</button>
+      <button class="btn ghost" id="editBtn">غيّر الأسماء</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+const $ = s => document.querySelector(s);
+const EMOJIS = ['🦁','🐰','🐻','🐸','🐧','🐵','🐯','🐼','🦊','🐨','🐶','🐱','🦄','🐢'];
+const ADULT_EMOJIS = ['🧔','👩','👴','👵','🧑','👨','👱‍♀️'];
+const COLORS = ['#FF5C8A','#2E9BFF','#1FC777','#FF9F1C','#9B5CFF','#14B8B8','#F2545B','#3D5AFE','#E0A800','#00A86B'];
+const TEAM = {red:{name:'الأحمر', emoji:'🔴', c:'#F04545'}, blue:{name:'الأزرق', emoji:'🔵', c:'#2E9BFF'}};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+const toAr = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Duels: every "how" says exactly what the body does ----------
+   modes: seqTimer | seqFree | seqWatch | togetherTimer | togetherWatch | freeze | rhythm */
+const DUELS = [
+  {id:'jump',   mode:'seqTimer', secs:10, i:'🐸', t:'مين بينطّ أكتر؟', go:'نُطّ نُطّ نُطّ!',
+   how:['كل واحد بدوره، إله ١٠ ثواني','نُطّ بمكانك أكتر ما فيك','الجمهور بيعدّ النطّات بصوت عالي']},
+  {id:'clap',   mode:'freeze', i:'👏', t:'صفّق مع الأغنية!', on:{i:'👏',t:'صفّقوا مع الأغنية!'}, off:{i:'🤫',t:'ولا تصفيقة!'}, judge:'مين ما صفّق بعد ما وقفت؟',
+   how:['لما تشتغل الأغنية: صفّقوا معها','فجأة بتوقف… وقّفوا تصفيق!','اللي بيصفّق بعد ما توقف بيخسر']},
+  {id:'squat',  mode:'seqTimer', secs:10, i:'🏋️', t:'مين بيقعد ويقوم أكتر؟', go:'اقعد وقوم!',
+   how:['كل واحد بدوره، إله ١٠ ثواني','انزل لتحت كأنك قاعد، وارجع وقّف','الجمهور بيعدّ كل مرة']},
+  {id:'rhythm', mode:'rhythm', i:'🥁', t:'مين بيقلّد الإيقاع صح؟',
+   how:['الشاشة بتعرض إيقاع: 👏 صفقة، 🦶 دبكة، 🙌 إيدين لفوق','كل واحد بدوره بيعيده بنفس الترتيب','اللي بيعيده صح بيربح']},
+  {id:'face',   mode:'togetherTimer', secs:8,  i:'🤪', t:'مين بيعمل أضحك وجه؟', go:'أضحك وجه!',
+   how:['الاتنين مع بعض','طلّعوا لسانكم، كبّروا عيونكم، اعملوا أضحك وجه','الجمهور بيصفّق للأضحك']},
+  {id:'monster',mode:'togetherTimer', secs:8,  i:'👹', t:'مين أخوف وحش؟', go:'وحوش!',
+   how:['الاتنين مع بعض','ارفعوا إيديكم، كشّروا، وصرّخوا أعلى صوت','الجمهور بيصفّق للأخوف']},
+  {id:'dizzy',  mode:'togetherTimer', secs:14, i:'😵', t:'مين ما بيدوخ؟', go:'لفّوا… وامشوا!',
+   how:['الاتنين بيلفّوا حوالين حالهم ٥ لفّات','وبعدين بيمشوا لعند الشاشة بخط مستقيم','اللي بيمشي أحسن بيربح']},
+  {id:'freeze', mode:'freeze', i:'🗿', t:'مبارزة التمثال', on:{i:'💃',t:'ارقصوا!'}, off:{i:'🗿',t:'وقّفوا! ولا حركة!'}, judge:'مين ما تحرّك؟',
+   how:['لما تشتغل الموسيقى: ارقصوا','لما توقف: وقّفوا مكانكم ولا حركة','أول واحد بيتحرك بيخسر']},
+  {id:'flam',   mode:'togetherWatch', i:'🦩', t:'مين بيضل واقف على رجل وحدة؟', go:'رجل وحدة!', stop:'🏁 حدا نزّل رجله',
+   how:['الاتنين بيرفعوا رجل وحدة عن الأرض','ممنوع تنزّلوها أو تمسكوا بشي','آخر واحد بيضل واقف بيربح']},
+  {id:'serious',mode:'togetherWatch', i:'😐', t:'مين ما بيضحك؟', go:'ولا ضحكة!', stop:'🏁 حدا ضحك',
+   how:['الاتنين بيطّلعوا بعيون بعض','الجمهور بيعمل أصوات مضحكة ليضحّككم','أول واحد بيضحك بيخسر']},
+  {id:'voice',  mode:'seqWatch', i:'🗣️', t:'مين بيطوّل «آآآآ» أكتر؟', go:'آآآآآآ!',
+   how:['كل واحد بدوره','خذ نفس كبير وقول «آآآآ» بدون ما توقف','الساعة بتقيس، والأطول بيربح']},
+  {id:'touch',  mode:'touch', i:'👆', t:'إلمس!',
+   how:['بتطلع صورة عالشاشة: أنف، إذن، رجل…','أول واحد بيلمسها عند حاله بياخد نقطة','٥ مرات، وكل مرة أسرع!']},
+  {id:'updown', mode:'freeze', i:'🚀', t:'الأرض والسما', on:{i:'🚀',t:'نطّوا لفوق!'}, off:{i:'⬇️',t:'اقعدوا عالأرض!'}, judge:'مين قعد أول؟',
+   how:['لما تشتغل الموسيقى: نطّوا لفوق','لما توقف: اقعدوا عالأرض بسرعة','أول واحد بيقعد بيربح']},
+  {id:'carry',  mode:'togetherWatch', i:'🎒', t:'حمّل وامشي', go:'شوي شوي… لا توقّعها!', stop:'🏁 حدا رجع', judge:'مين رجع أول؟',
+   how:['حطّوا مخدة على راسكم','امشوا لعند الحيط وارجعوا بدون ما توقع','إذا وقعت: ارجع للبداية. أول واحد بيرجع بيربح']},
+  {id:'memory', mode:'memory', i:'👀', t:'شو تغيّر؟',
+   how:['طّلعوا منيح عالحيوانات عالشاشة','غمّضوا… وواحد منهم رح يختفي!','أول واحد بيصرّخ مين اختفى بياخد نقطة']},
+  {id:'colors', mode:'colors', i:'🎨', t:'الألوان!',
+   how:['بيطلع لون واحد كبير عالشاشة','ركضوا ولمسوا شي بالغرفة بنفس اللون','أول واحد بيلمسه بيربح']},
+  {id:'wolf',   mode:'wolf', i:'🐺', t:'الذيب جاي!',
+   how:['الاتنين بيوقفوا عند الحيط، والذيب عند الشاشة','الأغنية شغّالة: امشوا شوي شوي لعند الشاشة','الأغنية بتوقف والذيب بيطّلع: وقّفوا! اللي بيتحرك بيرجع للحيط','أول واحد بيلمس الشاشة بيربح']},
+  {id:'blink',  mode:'togetherWatch', i:'👁️', t:'ما ترمش!', go:'ولا رمشة!', stop:'🏁 حدا رمش', judge:'مين ما رمش؟',
+   how:['الاتنين بيطّلعوا بعيون بعض','ممنوع ترمشوا، والجمهور بيراقب','أول واحد بيرمش بيخسر']},
+  {id:'turn',   mode:'turn', i:'🐓', t:'التفت عالصوت!',
+   how:['الاتنين بيعطوا ضهرهم للشاشة','الشاشة رح تعمل أصوات حيوانات','التفتوا بس على الصوت الصح! اللي بيلتفت غلط بيخسر النقطة']},
+];
+const TEAM_TASKS = [
+  {kind:'fast', i:'🚂', t:'اعملوا قطار!', do:'امسكوا بكتاف بعض ورا بعض وصرّخوا تشو تشو'},
+  {kind:'fast', i:'⭕', t:'اعملوا دائرة!', do:'امسكوا إيدين بعض واعملوا دائرة'},
+  {kind:'fast', i:'🛌', t:'انبطحوا!', do:'كل الفريق بينام عالأرض على بطنه'},
+  {kind:'fast', i:'🪑', t:'اقعدوا!', do:'كل الفريق بيقعد عالأرض'},
+  {kind:'fast', i:'🙌', t:'إيديكم لفوق!', do:'حطّوا إيديكم فوق بعض بالنص، وارفعوها مع بعض وصرّخوا يلااا'},
+  {kind:'fast', i:'🤗', t:'حضن جماعي!', do:'كل الفريق بيحضن بعض مع بعض'},
+  {kind:'taskrelay', i:'🔁', t:'تتابع المهمات!', do:'كل لاعب إله مهمة بيعملها بدوره'},
+  {kind:'taskrelay', i:'🔁', t:'تتابع المهمات!', do:'كل لاعب إله مهمة بيعملها بدوره'},
+  {kind:'statue', i:'🧍', t:'الصنم المخفي!'},
+  {kind:'statue', i:'🧍', t:'الصنم المخفي!'}
+];
+const TEAM_RULE = {relay:'واحد واحد، والساعة بتحسب وقت كل لاعب. الفريق اللي مجموع وقته أقل بيربح!', taskrelay:'واحد واحد، والساعة بتحسب وقت كل لاعب. الفريق اللي مجموع وقته أقل بيربح!', fast:'أول فريق بيخلّص بيربح'};
+const POSES=[{e:'🙆',t:'إيديكم عالراس!'},{e:'🦩',t:'على رجل وحدة!'},{e:'🙌',t:'إيديكم لفوق!'},{e:'🧎',t:'اقعدوا عالأرض!'},{e:'🤗',t:'احضنوا حالكم!'},{e:'🐸',t:'قرفصاء زي الضفدع!'},{e:'🙈',t:'غطّوا عيونكم!'},{e:'💪',t:'ورّونا عضلاتكم!'}];
+const RELAY_TASKS = [{e:'🐸',n:'نطّات',b:5},{e:'👏',n:'تصفيقات',b:6},{e:'🏋️',n:'قعدات',b:4},{e:'🌀',n:'لفّات',b:3},{e:'🦶',n:'دبكات',b:6}];
+const ADULT_DUELS = ['carry','touch','blink','turn','face','monster','dizzy','flam','serious'];
+const RHYTHM = [{e:'👏',f:900},{e:'🦶',f:150},{e:'🙌',f:600}];
+const TITLES = ['⭐ نجم اللعبة','⚡ الصاروخ','💪 البطل القوي','😂 ملك الضحك','💃 أحلى رقّاص','🦁 الأسد الشجاع','🌈 قلب الفريق','🎉 نجم الحفلة'];
+const DUEL_TITLE = {touch:'👆 أسرع إيد',updown:'🚀 ملك النطّ والقعدة',carry:'🎒 ملك التوازن',memory:'👀 عيون الصقر',colors:'🎨 ملك الألوان',wolf:'🐺 أشجع من الذيب',blink:'👁️ عيون الحديد',turn:'🐓 أسرع أذن',monster:'👹 أخوف وحش',face:'🤪 أضحك وجه',freeze:'🗿 أحلى تمثال',rhythm:'🥁 ملك الإيقاع',jump:'🐸 ملك النطّ',frog:'🐸 أبعد نطّة',voice:'🗣️ أطول صوت',flam:'🦩 ملك التوازن',serious:'😐 أجدّ واحد',dizzy:'😵 ما بيدوخ',clap:'👏 ملك التصفيق',squat:'💪 البطل القوي'};
+
+/* ---------- State ---------- */
+let kids=[], adults=[], G=null, run=0;
+let voiceOn=true, sfxOn=true, monsterOn=true, muted=false;
+let songURL=null;
+const music=new Audio('song.mp3'); music.loop=true; music.preload='auto';
+let musicOK=true; music.addEventListener('error',()=>{ musicOK=false; });
+const LV={high:1, low:.6, dance:1, quiet:.35, turn:.2};
+/* Volume goes through Web Audio gain where possible: iPhones and iPads ignore audio.volume, so fades and lowering never happened there. */
+function gainOf(el){ if(el._g!==undefined) return el._g; const c=ctx(); if(!c) return null;
+  try{ const src=c.createMediaElementSource(el); const g=c.createGain(); src.connect(g).connect(c.destination); el._g=g; el.volume=1; }catch(e){ el._g=null; }
+  return el._g; }
+function setV(el,v){ v=Math.max(0,Math.min(1,v)); const g=gainOf(el); if(g) g.gain.value=v; else el.volume=v; }
+function getV(el){ const g=el._g; return g? g.gain.value : el.volume; }
+let mLevel='off', speaking=false, fadeIv=null;
+function targetVol(){ if(muted||mLevel==='off') return 0; return speaking? LV[mLevel]*.7 : LV[mLevel]; }
+function applyVol(fast){ clearInterval(fadeIv); const t=targetVol(); if(fast){ setV(music,t); return; }
+  fadeIv=setInterval(()=>{ const v=getV(music), d=t-v; if(Math.abs(d)<.04){ setV(music,t); clearInterval(fadeIv); } else setV(music,v+Math.sign(d)*.04); },40); }
+function setMusic(l,fast){ mLevel=l; if(!musicOK) return;
+  if(l==='off'){ applyVol(true); music.pause(); return; }
+  if(music.paused&&!muted){ if(fast) setV(music,targetVol()); music.play().catch(()=>{}); }
+  applyVol(fast); }
+/* Lobby song: setup + how-to-play screens. Browsers allow sound only after a tap, so it starts on the first tap. */
+let lobbyURL=null;
+const lobby=new Audio('lobby.mp3'); lobby.loop=true; lobby.preload='auto';
+let lobbyOn=false, lobbyFade=null, lobbyKill=null;
+function lobbyStart(){ if(lobbyOn) return; lobbyOn=true; clearInterval(lobbyFade); clearTimeout(lobbyKill); if(muted) return;
+  setV(lobby,0); lobby.play().catch(()=>{ lobbyOn=false; });
+  lobbyFade=setInterval(()=>{ const v=getV(lobby)+.05; setV(lobby,Math.min(.75,v)); if(v>=.75) clearInterval(lobbyFade); },60); }
+function lobbyStop(){ lobbyOn=false; clearInterval(lobbyFade); clearTimeout(lobbyKill);
+  lobbyFade=setInterval(()=>{ const v=getV(lobby)-.06; setV(lobby,v); if(v<=0){ clearInterval(lobbyFade); lobby.pause(); } },50);
+  lobbyKill=setTimeout(()=>{ if(!lobbyOn){ clearInterval(lobbyFade); lobby.pause(); } },1000); }  // hard stop, whatever the device does with volume
+document.addEventListener('pointerdown',()=>{ if(!$('#setup').hidden) lobbyStart(); });
+document.addEventListener('keydown',()=>{ if(!$('#setup').hidden) lobbyStart(); });
+const av=p=>p.photo?`<img class="ph" src="${p.photo}" alt="">`:p.emoji;
+class Quit extends Error {}
+const alive = id => { if(id!==run) throw new Quit(); };
+
+/* ---------- Storage ---------- */
+function load(){
+  try{ const s=JSON.parse(localStorage.getItem('ynt2')||'null'); if(s&&Array.isArray(s.kids)) return s; }catch(e){}
+  return {kids:[{name:'سارة',emoji:'🦁'},{name:'عمر',emoji:'🐰'},{name:'ليلى',emoji:'🐸'},{name:'آدم',emoji:'🐻'}], adults:[]};
+}
+function save(){ const d={kids:kids.map(k=>({name:k.name,emoji:k.emoji,photo:k.photo||null})), adults:adults.map(k=>({name:k.name,emoji:k.emoji}))};
+  try{ localStorage.setItem('ynt2', JSON.stringify(d)); }catch(e){ try{ d.kids.forEach(k=>k.photo=null); localStorage.setItem('ynt2', JSON.stringify(d)); }catch(e2){} } }
+
+/* ---------- Setup ---------- */
+function renderKids(){
+  const el=$('#kidList'); el.innerHTML='';
+  kids.forEach((k,idx)=>{
+    const c=COLORS[idx%COLORS.length];
+    const card=document.createElement('div'); card.className='pcard'; card.style.setProperty('--c',c);
+    const avb=document.createElement('button'); avb.className='avatar'; avb.innerHTML=av(k); avb.setAttribute('aria-label',k.photo?'صوّر من جديد':'غيّر الحيوان');
+    avb.onclick=()=>{ if(k.photo){ openCam(k); return; } k.emoji=EMOJIS[(EMOJIS.indexOf(k.emoji)+1)%EMOJIS.length]; avb.textContent=k.emoji; save(); };
+    const cam=document.createElement('button'); cam.className='cam'; cam.textContent='📷'; cam.setAttribute('aria-label','صوّر'); cam.onclick=()=>openCam(k);
+    const del=document.createElement('button'); del.className='del'; del.textContent='×'; del.setAttribute('aria-label','احذف '+(k.name||'الطفل'));
+    del.onclick=()=>{ kids.splice(idx,1); save(); renderSetup(); };
+    const inp=document.createElement('input'); inp.id='kid-'+idx; inp.value=k.name; inp.placeholder='الاسم'; inp.maxLength=12;
+    inp.oninput=()=>{ k.name=inp.value; save(); updateCount(); };
+    card.append(del,avb,cam,inp);
+    if(k.photo){ const u=document.createElement('button'); u.className='unphoto'; u.textContent='🐾 رجّع الحيوان'; u.onclick=()=>{ k.photo=null; save(); renderSetup(); }; card.append(u); }
+    el.append(card);
+  });
+  const add=document.createElement('button'); add.className='addcard'; add.innerHTML='<b>+</b>طفل كمان'; add.id='addKid';
+  add.onclick=()=>addTo(kids,EMOJIS,'kid-'); el.append(add);
+  updateCount();
+}
+function renderAdults(){
+  const el=$('#adultList'); el.innerHTML='';
+  adults.forEach((k,idx)=>{
+    const ch=document.createElement('div'); ch.className='achip';
+    const e=document.createElement('button'); e.className='emo'; e.textContent=k.emoji; e.setAttribute('aria-label','غيّر الشكل');
+    e.onclick=()=>{ k.emoji=ADULT_EMOJIS[(ADULT_EMOJIS.indexOf(k.emoji)+1)%ADULT_EMOJIS.length]; e.textContent=k.emoji; save(); };
+    const inp=document.createElement('input'); inp.id='adult-'+idx; inp.value=k.name; inp.placeholder='مثلاً: بابا'; inp.maxLength=12;
+    inp.oninput=()=>{ k.name=inp.value; save(); };
+    const x=document.createElement('button'); x.className='x'; x.textContent='×'; x.setAttribute('aria-label','احذف');
+    x.onclick=()=>{ adults.splice(idx,1); save(); renderSetup(); };
+    ch.append(e,inp,x); el.append(ch);
+  });
+  const add=document.createElement('button'); add.className='addchip'; add.textContent='+ كبير'; add.onclick=()=>addTo(adults,ADULT_EMOJIS,'adult-'); el.append(add);
+}
+function updateCount(){ const n=kids.filter(k=>(k.name||'').trim()).length; $('#kidCount').textContent=toAr(n)+' لاعبين';
+  $('#startBtn').textContent = n>=2 ? 'يلا نبلّش! ▶' : 'لازم لاعبين اتنين على الأقل'; $('#startBtn').disabled = n<2; $('#startBtn').style.opacity = n<2?.6:1; }
+function updateSum(){ $('#setSum').textContent=toAr($('#rounds').value)+' جولة'; }
+$('#rounds').onchange=updateSum;
+function pickFile(k){ photoTarget=k; $('#photoIn').value=''; $('#photoIn').click(); }
+/* Live camera (laptop or phone). Where the camera is blocked or missing, falls back to the photo picker. */
+async function openCam(k){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ pickFile(k); return; }
+  let stream;
+  try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user', width:{ideal:720}, height:{ideal:720}}, audio:false}); }
+  catch(e){ pickFile(k); return; }
+  const idx=kids.indexOf(k);
+  const ov=document.createElement('div'); ov.className='booth'; ov.style.setProperty('--c',COLORS[(idx<0?0:idx)%COLORS.length]);
+  ov.innerHTML=`<h3>📸 ${k.name?esc(k.name)+'، ':''}ابتسم!</h3>
+    <div class="lens"><video autoplay playsinline muted></video><div class="cd" id="camCd"></div><div class="flash" id="camFlash"></div></div>
+    <div class="row" id="camRow"><button class="btn go big" id="camShot">📸 صوّر</button><button class="btn dark" id="camCancel">إلغاء</button></div>
+    <button class="link" id="camFile">أو اختار صورة من الجهاز</button>`;
+  document.body.append(ov);
+  const v=ov.querySelector('video'); v.srcObject=stream;
+  const close=()=>{ stream.getTracks().forEach(t=>t.stop()); ov.remove(); };
+  ov.querySelector('#camCancel').onclick=close;
+  ov.querySelector('#camFile').onclick=()=>{ close(); pickFile(k); };
+  ov.querySelector('#camShot').onclick=async ()=>{
+    $('#camRow').style.visibility='hidden';
+    for(const n of ['٣','٢','١']){ $('#camCd').textContent=n; SFX.beep(); await sleep(800); }
+    $('#camCd').textContent=''; $('#camFlash').classList.add('on'); SFX.ting();
+    const w=v.videoWidth, h=v.videoHeight, side=Math.min(w,h), S=320;
+    const c=document.createElement('canvas'); c.width=S; c.height=S; const g=c.getContext('2d');
+    g.translate(S,0); g.scale(-1,1); // keep the mirror view the child just saw
+    g.drawImage(v,(w-side)/2,(h-side)/2,side,side,0,0,S,S);
+    k.photo=c.toDataURL('image/jpeg',.82); save();
+    await sleep(450); close(); renderSetup();
+  };
+}
+function renderSetup(){ renderKids(); renderAdults(); updateSum(); }
+function addTo(arr,set,prefix){ const used=arr.map(k=>k.emoji); arr.push({name:'',emoji:set.find(e=>!used.includes(e))||set[0]}); renderSetup(); save(); const el=document.getElementById(prefix+(arr.length-1)); el&&el.focus(); }
+$('#lobbyFile').onchange=e=>{ const f=e.target.files[0]; if(f){ if(lobbyURL) URL.revokeObjectURL(lobbyURL); lobbyURL=URL.createObjectURL(f); lobby.pause(); lobbyOn=false; lobby.src=lobbyURL; lobbyStart(); } };
+$('#songFile').onchange=e=>{ const f=e.target.files[0]; if(f){ if(songURL) URL.revokeObjectURL(songURL); songURL=URL.createObjectURL(f); music.src=songURL; musicOK=true; } };
+let photoTarget=null;
+// Center-crops the picture to a square so the circle is always fully covered
+async function toSquare(file){
+  let img;
+  try{ img=await createImageBitmap(file,{imageOrientation:'from-image'}); }
+  catch(e){ img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=URL.createObjectURL(file); }); }
+  const w=img.width, h=img.height, side=Math.min(w,h), S=320;
+  const c=document.createElement('canvas'); c.width=S; c.height=S; const g=c.getContext('2d');
+  g.drawImage(img,(w-side)/2,(h-side)/2,side,side,0,0,S,S);
+  return c.toDataURL('image/jpeg',.82);
+}
+$('#photoIn').onchange=async e=>{ const f=e.target.files[0]; if(!f||!photoTarget) return;
+  try{ photoTarget.photo=await toSquare(f); save(); renderSetup(); }catch(err){ const x=$('#setupErr'); x.textContent='ما قدرت أقرأ الصورة، جرّب صورة تانية.'; x.hidden=false; } };
+
+/* ---------- Audio ---------- */
+let ac=null;
+function ctx(){ if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } } if(ac.state==='suspended') ac.resume(); return ac; }
+function tone(f,d,type='sine',vol=.2,when=0,slideTo=null){
+  if(!sfxOn||muted) return; const c=ctx(); if(!c) return;
+  const o=c.createOscillator(), g=c.createGain(), t=c.currentTime+when;
+  o.type=type; o.frequency.setValueAtTime(f,t); if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t+d);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t+d+.02);
+}
+const SFX={
+  tick:()=>tone(1000,.05,'square',.07), spin:()=>tone(420,.06,'triangle',.18),
+  ting:()=>{ tone(1320,.18,'triangle',.22); tone(1760,.3,'triangle',.22,.09); },
+  beep:()=>tone(660,.22,'square',.14), go:()=>{ tone(880,.15,'square',.16); tone(1320,.4,'square',.16,.12); },
+  buzz:()=>tone(240,.5,'sawtooth',.14,0,120),
+  fanfare:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.28,'triangle',.2,i*.13)),
+  whoosh:()=>tone(300,.35,'sine',.15,0,1200),
+  vs:()=>{ tone(110,.6,'sawtooth',.2,0,55); tone(220,.5,'square',.12,.45,110); tone(880,.3,'square',.12,.5); },
+  roar:()=>{ tone(90,.9,'sawtooth',.25,0,50); tone(140,.8,'square',.12,.05,70); },
+  drum:()=>tone(160,.08,'triangle',.25,0,60)
+};
+const Beat={ timer:null,next:0,step:0,bpm:118,on:false,
+  start(){ if(this.on) return; this.on=true;
+    if(musicOK) return;
+    const c=ctx(); if(!c){ this.on=false; return; } this.next=c.currentTime+.05; this.step=0; this.timer=setInterval(()=>this.tick(),25); },
+  tick(){ const c=ac, spb=60/this.bpm/2; while(this.next<c.currentTime+.12){ this.play(this.step,this.next-c.currentTime); this.next+=spb; this.step=(this.step+1)%16; } },
+  play(s,w){ if(!sfxOn||muted) return; w=Math.max(0,w);
+    if(s%4===0) tone(150,.18,'sine',.32,w,45); if(s%8===4) tone(1800,.07,'square',.04,w);
+    if(s%2===1) tone(5200,.03,'square',.025,w); if(s%2===0) tone([131,131,196,220][Math.floor(s/4)],.16,'triangle',.12,w); },
+  fast(f){ this.bpm=f?150:118; },
+  stop(){ this.on=false; clearInterval(this.timer); this.timer=null; this.bpm=118; }
+};
+function duck(d){ speaking=d; applyVol(); }
+
+/* ---------- Speech: picks the clearest Arabic voice the device has ---------- */
+let VOICE=null;
+function pickVoice(){
+  try{ const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('ar'));
+    const score=v=>{ const n=(v.name||'').toLowerCase(); let s=0; if(/natural|online|neural/.test(n)) s+=10; if(v.lang.toLowerCase()==='ar-jo') s+=4; if(/google/.test(n)) s+=3; return s; };
+    VOICE=vs.sort((a,b)=>score(b)-score(a))[0]||null; }catch(e){ VOICE=null; }
+}
+if('speechSynthesis' in window){ try{ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }catch(e){} }
+function speak(text){
+  if(!voiceOn||muted||!('speechSynthesis' in window)) return Promise.resolve();
+  const clean=String(text).replace(/[\u{1F300}-\u{1FAFF}☀-➿⭐⭕️«»]/gu,'').trim();
+  if(!clean) return Promise.resolve();
+  return new Promise(res=>{ let done=false; const fin=()=>{ if(done) return; done=true; duck(false); res(); };
+    try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(clean); u.lang=VOICE?VOICE.lang:'ar-SA'; if(VOICE) u.voice=VOICE;
+      u.rate=VOICE&&/natural|online|neural/i.test(VOICE.name)?1.05:.95; u.pitch=1.1;
+      u.onend=fin; u.onerror=fin; duck(true); speechSynthesis.speak(u); setTimeout(fin,1500+clean.length*110);
+    }catch(e){ fin(); } });
+}
+
+/* ---------- Screen helpers ---------- */
+function show(id){ ['setup','play','end'].forEach(s=>$('#'+s).hidden=s!==id); document.body.classList.toggle('arena-mode', id==='play'); window.scrollTo(0,0); }
+function screen(html){ $('#screen').innerHTML=html; }
+function confetti(n=40){ const set=['🎉','⭐','🎈','✨','🌟','🎊'];
+  for(let i=0;i<n;i++){ const s=document.createElement('span'); s.className='confetti'; s.textContent=set[i%set.length];
+    s.style.left=(Math.random()*100)+'vw'; s.style.animationDelay=(Math.random()*.8)+'s'; s.style.fontSize=(24+Math.random()*24)+'px';
+    document.body.append(s); setTimeout(()=>s.remove(),4000); } }
+function choose(btns, id, where='#ctrl'){
+  return new Promise((res,rej)=>{
+    const wrap=$(where); if(!wrap){ rej(new Quit()); return; }
+    wrap.innerHTML=btns.map(b=>`<button class="btn ${b.cls||''}" data-k="${b.k}">${b.html}</button>`).join('');
+    wrap.querySelectorAll('button').forEach(b=>b.onclick=()=>res(b.dataset.k));
+    const iv=setInterval(()=>{ if(id!==run){ clearInterval(iv); rej(new Quit()); } else if(!document.body.contains(wrap)){ clearInterval(iv); } },200);
+  });
+}
+
+/* Arena: A owns the right half (first in RTL), B the left half */
+function sideHTML(p, cls){ return `<button class="side ${cls}" style="--c:${p.c}" tabindex="-1"><div class="em">${av(p)}</div><div class="nm">${esc(p.name)}</div>${p.members?`<div class="members">${p.members.map(m=>`<span>${av(m)} ${esc(m.name)}</span>`).join('')}</div>`:''}</button>`; }
+function arena(A,B,mid,anim){ screen(`<div class="arena">${sideHTML(A,'a'+(anim?' in-r':''))}<div class="mid" id="mid">${mid}</div>${sideHTML(B,'b'+(anim?' in-l':''))}</div>`); }
+function setMid(html){ const m=$('#mid'); if(m) m.innerHTML=html; }
+function sides(state){
+  const a=$('.side.a'), b=$('.side.b'); [a,b].forEach(s=>s&&s.classList.remove('on','dim','pick','win'));
+  if(state.a&&a) a.classList.add(state.a); if(state.b&&b) b.classList.add(state.b);
+}
+function pickSide(id, {label='مين ربح؟', note='اكبسوا على الفائز', again=false}={}){
+  setMid(`<div class="icon">🏆</div><div class="say">${label}</div><div class="note">${note}</div><div class="controls"><button class="tie" data-k="tie">🤝 تعادل</button>${again?'<button class="tie" data-k="again">🔁 ولا حدا… كمان</button>':''}</div>`);
+  const a=$('.side.a'), b=$('.side.b'); [a,b].forEach(s=>{ s.classList.remove('on','dim'); s.classList.add('pick'); s.tabIndex=0; });
+  return new Promise((res,rej)=>{
+    const done=k=>{ [a,b].forEach(s=>{ s.classList.remove('pick'); s.onclick=null; s.tabIndex=-1; }); res(k); };
+    a.onclick=()=>done('a'); b.onclick=()=>done('b');
+    document.querySelectorAll('#mid [data-k]').forEach(x=>x.onclick=()=>done(x.dataset.k));
+    const iv=setInterval(()=>{ if(id!==run){ clearInterval(iv); rej(new Quit()); } else if(!document.body.contains(a)) clearInterval(iv); },200);
+  });
+}
+
+/* ---------- Timers ---------- */
+function timerHTML(secs){ return `<div class="timer" id="timer"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="12"/><circle class="bar" id="tbar" cx="60" cy="60" r="52" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><span id="tnum">${toAr(secs)}</span></div>`; }
+let timerGen=0; function stopTimers(){ timerGen++; }
+function countdownTimer(secs, id, {monster=false, doneBtn=null}={}){
+  const gen=timerGen;
+  return new Promise((res,rej)=>{
+    const C=326.7; let left=secs*1000, last=performance.now(), lastSec=secs, paused=false, finished=false;
+    const monAt = monster ? secs*1000*(.35+Math.random()*.3) : -1; let monDone=false;
+    Beat.start(); Beat.fast(false);
+    const finish=how=>{ if(finished) return; finished=true; clearInterval(iv); Beat.stop(); res(how); };
+    if(doneBtn&&$('#ctrl')){ $('#ctrl').innerHTML=`<button class="btn dark small" id="earlyBtn">${doneBtn}</button>`; $('#earlyBtn').onclick=()=>finish('early'); }
+    const iv=setInterval(async ()=>{
+      if(id!==run){ clearInterval(iv); Beat.stop(); rej(new Quit()); return; }
+      if(gen!==timerGen){ finished=true; clearInterval(iv); res('stopped'); return; }
+      const now=performance.now(), dt=now-last; last=now; if(paused) return;
+      left-=dt;
+      if(monAt>0&&!monDone&&secs*1000-left>=monAt){ monDone=true; paused=true; Beat.stop();
+        try{ await monsterEvent(id); }catch(e){ clearInterval(iv); rej(e); return; }
+        if(finished) return; last=performance.now(); paused=false; Beat.start(); }
+      const l=Math.max(0,left/1000), s=Math.ceil(l);
+      const bar=$('#tbar'), num=$('#tnum'), tm=$('#timer'); if(!bar){ if(!paused) finish('gone'); return; }
+      bar.setAttribute('stroke-dashoffset', String(C*(1-l/secs)));
+      if(s!==lastSec){ lastSec=s; num.textContent=toAr(s); if(s<=5&&s>0){ SFX.tick(); Beat.fast(true); } }
+      tm.classList.toggle('warn',l<=secs/2&&l>5); tm.classList.toggle('hot',l<=5&&l>0);
+      if(l<=0){ num.textContent='⏰'; tm.classList.remove('hot'); SFX.buzz(); finish('time'); }
+    },100);
+  });
+}
+function stopwatch(id, el){
+  const t0=performance.now(); Beat.start();
+  const iv=setInterval(()=>{ if(id!==run){ clearInterval(iv); Beat.stop(); return; } const w=$(el); if(w) w.textContent=toAr(((performance.now()-t0)/1000).toFixed(1)); },100);
+  return ()=>{ clearInterval(iv); Beat.stop(); return (performance.now()-t0)/1000; };
+}
+async function monsterEvent(id){
+  const sc=$('#screen'); const ov=document.createElement('div'); ov.className='overlay monster';
+  ov.innerHTML='<div class="em">👹</div><b>الوحش صحي!<br>وقّفوا مكانكم!</b>'; sc.append(ov); sc.classList.add('shake'); setMusic('quiet',true); SFX.roar();
+  speak('الوحش صحي! وقّفوا مكانكم!'); await sleep(3200); alive(id);
+  ov.innerHTML='<div class="em">😴</div><b>رجع نام… كمّلوا!</b>'; ov.style.background='var(--leaf)'; sc.classList.remove('shake');
+  speak('رجع نام! كمّلوا!'); await sleep(1300); alive(id); ov.remove(); setMusic('low');
+}
+async function count321(id){
+  const ov=document.createElement('div'); ov.className='overlay count'; $('#screen').append(ov);
+  for(const n of ['٣','٢','١']){ ov.innerHTML=`<b>${n}</b>`; SFX.beep(); await sleep(750); alive(id); }
+  ov.innerHTML='<b style="color:var(--leaf)">يلا!</b>'; SFX.go(); await sleep(550); alive(id); ov.remove();
+}
+
+/* ---------- Game ---------- */
+const P = i => ({name:kids[i].name, emoji:kids[i].emoji, photo:kids[i].photo||null, c:kids[i].c, i});
+const key=(a,b)=>a<b?a+'-'+b:b+'-'+a;
+function pickPair(){
+  const idx=kids.map((k,i)=>i), min=Math.min(...kids.map(k=>k.turns));
+  const a=rnd(idx.filter(i=>kids[i].turns===min));
+  const b=shuffle(idx.filter(i=>i!==a)).sort((x,y)=>(kids[x].turns-kids[y].turns)||((G.pairs[key(a,x)]||0)-(G.pairs[key(a,y)]||0)))[0];
+  G.pairs[key(a,b)]=(G.pairs[key(a,b)]||0)+1; kids[a].turns++; kids[b].turns++;
+  return Math.random()<.5?[a,b]:[b,a];
+}
+function pickDuel(){ if(!G.duelPool.length) G.duelPool=shuffle(DUELS); let d=G.duelPool.pop(); if(d.id===G.lastDuel&&G.duelPool.length){ const n=G.duelPool.pop(); G.duelPool.unshift(d); d=n; } G.lastDuel=d.id; return d; }
+function pickTeamTaskOf(kind){ const l=TEAM_TASKS.filter(t=>t.kind===kind); return rnd(l); }
+function pickTeamTask(){ if(!G.teamPool.length) G.teamPool=shuffle(TEAM_TASKS); return G.teamPool.pop(); }
+function setRound(t){ $('#roundLbl').textContent=t; }
+
+async function startGame(){
+  const k2=kids.map(k=>({...k,name:(k.name||'').trim()})).filter(k=>k.name);
+  const a2=adults.map(k=>({...k,name:(k.name||'').trim()})).filter(k=>k.name);
+  if(k2.length<2){ const e=$('#setupErr'); e.textContent='لازم طفلين على الأقل عشان المبارزات.'; e.hidden=false; return; }
+  $('#setupErr').hidden=true;
+  kids=k2; adults=a2; save();
+  voiceOn=$('#voiceOn').checked; sfxOn=$('#sfxOn').checked; monsterOn=$('#monsterOn').checked;
+  ctx(); pickVoice();
+  kids.forEach((k,i)=>{ k.c=COLORS[i%COLORS.length]; k.stars=0; k.turns=0; k.wins=0; k.byDuel={}; });
+  adults.forEach((a,i)=>{ a.c=['#FF9F1C','#9B5CFF','#14B8B8','#F2545B'][i%4]; });
+  const total=+$('#rounds').value;
+  G={round:0,total,schedule:Array.from({length:total},(_,i)=>i%4===3?'team':'duel'),pairs:{},duelPool:[],teamPool:[],lastDuel:null,double:false,adultsUsed:false,monsterCount:0};
+  const id=++run;
+  try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').catch(()=>{}); }catch(e){}
+  show('play'); setRound('');
+  try{ await intro(id); await loop(id); }
+  catch(e){ if(!(e instanceof Quit)) console.error(e); }
+}
+
+async function intro(id){
+  screen(`<div class="center"><div class="big-icon">🥊</div><div class="title">كيف بنلعب؟</div>
+    <ol class="steps">
+      <li style="animation-delay:.1s"><b>١</b>كل جولة، اتنين بيتبارزوا</li>
+      <li style="animation-delay:.5s"><b>٢</b>الباقي جمهور: بيعدّوا وبيشجّعوا</li>
+      <li style="animation-delay:.9s"><b>٣</b>الفائز ⭐⭐ والتاني ⭐ نجمة الشجاعة</li>
+      <li style="animation-delay:1.3s"><b>٤</b>وأحياناً… فريق ضد فريق!</li>
+    </ol><div class="controls" id="ctrl"></div></div>`);
+  lobbyStop(); music.currentTime=0; setMusic('high',true);
+  speak('كيف بنلعب؟ كل جولة اتنين بيتبارزوا، والباقي جمهور بيعدّوا وبيشجّعوا. الفائز بياخد نجمتين، والتاني نجمة الشجاعة.');
+  await choose([{k:'go',cls:'go big ready',html:'✋ مستعدين!'}], id);
+}
+
+async function loop(id){
+  while(G.round<G.total){
+    alive(id);
+    if(G.round>=2&&G.round<G.total-1&&!G.double&&Math.random()<.3){
+      const opts=['double']; if(adults.length>=2&&!G.adultsUsed) opts.push('adults','adults');
+      const c=rnd(opts); await surprise(c,id);
+      if(c==='adults'){ G.adultsUsed=true; await adultsDuel(id); continue; }
+    }
+    G.round++; setRound(`الجولة ${toAr(G.round)} من ${toAr(G.total)}`);
+    const mult=G.double?2:1; G.double=false;
+    if(G.schedule[G.round-1]==='team') await teamRound(id,mult); else await duelRound(id,mult);
+  }
+  endGame(id);
+}
+
+async function surprise(c,id){
+  setRound('🃏 مفاجأة!'); setMusic('high');
+  screen(`<div class="center"><div class="lead">كرت مفاجأة!</div><div class="card" id="card"><div class="em">❓</div></div><div class="controls" id="ctrl"></div></div>`);
+  SFX.drum(); await sleep(400); SFX.drum(); await sleep(400); alive(id);
+  const card=$('#card');
+  if(c==='double'){ card.style.background='var(--sun)'; card.style.color='var(--ink)'; card.style.boxShadow='0 12px 0 #C99A00';
+    card.innerHTML='<div class="em">⭐⭐</div><b>نقاط دبل!</b><div style="font-size:22px;font-weight:700">الجولة الجاية بتسوى الضعف</div>';
+    G.double=true; SFX.fanfare(); confetti(25); await speak('نقاط دبل! الجولة الجاية بتسوى الضعف'); }
+  else { card.innerHTML='<div class="em">👨‍👩‍👧</div><b>الكبار بيلعبوا!</b><div style="font-size:22px;font-weight:700">وإنتو الحكّام!</div>';
+    SFX.fanfare(); confetti(25); await speak('الكبار بيلعبوا! وإنتو الحكّام'); }
+  alive(id);
+  await choose([{k:'ok',cls:'go big',html:'يلا! ▶'}], id);
+}
+
+async function revealPair(a,b,id){
+  setMusic('high');
+  arena({name:'…',emoji:'❓',c:'#2A3366'},{name:'…',emoji:'❓',c:'#2A3366'},`<div class="say">مين رح يتبارز؟</div>`);
+  const sa=$('.side.a'), sb=$('.side.b'); const steps=16; let x=Math.floor(Math.random()*kids.length);
+  for(let n=0;n<steps;n++){ const last=n===steps-1; const i1=last?a:(x++)%kids.length; let i2=last?b:(x+1)%kids.length; if(!last&&i2===i1) i2=(i2+1)%kids.length;
+    sa.style.setProperty('--c',kids[i1].c); sa.querySelector('.em').innerHTML=av(kids[i1]); sa.querySelector('.nm').textContent=kids[i1].name;
+    sb.style.setProperty('--c',kids[i2].c); sb.querySelector('.em').innerHTML=av(kids[i2]); sb.querySelector('.nm').textContent=kids[i2].name;
+    SFX.spin(); await sleep(70+Math.pow(n/steps,2.2)*330); alive(id); }
+  setMid('<div class="vs-mark">VS</div>'); SFX.vs();
+  await speak(`${kids[a].name} ضد ${kids[b].name}!`); await sleep(700); alive(id);
+}
+
+async function explain(A,B,D,id,{mult=1}={}){
+  setMusic('low');
+  screen(`<div class="center">
+    <div class="matchup"><span class="pchip" style="--c:${A.c}"><span class="em">${av(A)}</span>${esc(A.name)}</span><span class="vs-small">VS</span><span class="pchip" style="--c:${B.c}"><span class="em">${av(B)}</span>${esc(B.name)}</span></div>
+    ${mult>1?'<div class="lead" style="color:var(--sun)">⭐⭐ نقاط دبل</div>':''}
+    <div class="big-icon" style="font-size:clamp(70px,13vh,140px)">${D.i}</div>
+    <div class="title" style="font-size:clamp(32px,5vw,64px)">${D.t}</div>
+    <ol class="steps">${D.how.map((h,i)=>`<li style="animation-delay:${.2+i*.35}s"><b>${toAr(i+1)}</b>${h}</li>`).join('')}</ol>
+    <div class="controls" id="ctrl"></div></div>`);
+  speak(D.t+'. '+D.how.join('. '));
+  await choose([{k:'ready',cls:'go big ready',html:'✋ مستعدين!'}], id);
+  try{ speechSynthesis.cancel(); }catch(e){}
+}
+
+async function duelRound(id,mult){
+  const [a,b]=pickPair(); const D=pickDuel();
+  await revealPair(a,b,id);
+  const A=P(a), B=P(b);
+  await explain(A,B,D,id,{mult});
+  const res=await playDuel(D,A,B,id);
+  await result(res,A,B,id,{mult,D});
+}
+
+async function playDuel(D,A,B,id){
+  setMusic('low');
+  const mons = monsterOn && !A.adult && G.monsterCount<Math.ceil(G.total/5) && Math.random()<.35;
+  const turnMid=p=>`<div class="icon">${D.i}</div><div class="say">دور ${esc(p.name)}!</div><div class="controls" id="ctrl"></div>`;
+  const ready=async p=>{ await choose([{k:'go',cls:'go',html:`▶ يلا ${esc(p.name)}`}], id); };
+
+  switch(D.mode){
+    case 'seqTimer': {
+      arena(A,B,''); let usedMon=false;
+      for(const [p,s] of [[A,'a'],[B,'b']]){
+        setMid(turnMid(p)); sides(s==='a'?{a:'on',b:'dim'}:{a:'dim',b:'on'}); speak('دور '+p.name);
+        await ready(p); await count321(id);
+        setMid(`<div class="icon">${D.i}</div><div class="say">${D.go}</div>${timerHTML(D.secs)}<div class="note">الجمهور: عدّوا بصوت عالي!</div><div class="controls" id="ctrl"></div>`);
+        const m=mons&&!usedMon&&Math.random()<.5; if(m){ usedMon=true; G.monsterCount++; }
+        await countdownTimer(D.secs,id,{monster:m,doneBtn:'✓ خلص'});
+      }
+      return pickSide(id,{note:'مين عمل أكتر؟ اكبسوا عليه'});
+    }
+    case 'seqFree': {
+      arena(A,B,'');
+      for(const [p,s] of [[A,'a'],[B,'b']]){
+        setMid(`<div class="icon">${D.i}</div><div class="say">دور ${esc(p.name)}!</div><div class="note">${D.go}</div><div class="controls" id="ctrl"></div>`);
+        sides(s==='a'?{a:'on',b:'dim'}:{a:'dim',b:'on'}); speak('دور '+p.name+'! '+D.go);
+        await choose([{k:'ok',cls:'go',html:'✓ نطّ'}], id);
+      }
+      return pickSide(id,{note:'مين نطّ أبعد؟ اكبسوا عليه'});
+    }
+    case 'seqWatch': {
+      arena(A,B,''); const times=[];
+      for(const [p,s] of [[A,'a'],[B,'b']]){
+        setMid(turnMid(p)); sides(s==='a'?{a:'on',b:'dim'}:{a:'dim',b:'on'}); speak('دور '+p.name+'. خذ نفس كبير');
+        await ready(p); await count321(id);
+        setMid(`<div class="icon">${D.i}</div><div class="say">${D.go}</div><div class="watch" id="watch">٠٫٠</div><div class="controls" id="ctrl"></div>`);
+        const stop=stopwatch(id,'#watch');
+        try{ await choose([{k:'s',cls:'pink',html:'✋ وقف!'}], id); } finally { times.push(stop()); }
+        SFX.ting(); await sleep(600); alive(id);
+      }
+      const w=Math.abs(times[0]-times[1])<.15?'tie':(times[0]>times[1]?'a':'b');
+      sides({a:w==='a'?'win':(w==='b'?'dim':''), b:w==='b'?'win':(w==='a'?'dim':'')});
+      setMid(`<div class="icon">⏱️</div><div class="say">${esc(A.name)}: ${toAr(times[0].toFixed(1))} ثانية</div><div class="say">${esc(B.name)}: ${toAr(times[1].toFixed(1))} ثانية</div>`);
+      await sleep(2200); alive(id); return w;
+    }
+    case 'togetherTimer': {
+      arena(A,B,`<div class="icon">${D.i}</div><div class="say">${D.t}</div>`); sides({a:'on',b:'on'});
+      await count321(id); if(mons) G.monsterCount++;
+      setMid(`<div class="icon">${D.i}</div><div class="say">${D.go}</div>${timerHTML(D.secs)}<div class="controls" id="ctrl"></div>`);
+      await countdownTimer(D.secs,id,{monster:mons,doneBtn:'✓ خلص'});
+      speak('مين ربح؟ صفّقوا للي بدكم ياه!');
+      return pickSide(id,{note:'الجمهور يصفّق… والأهل يكبسوا على الفائز'});
+    }
+    case 'togetherWatch': {
+      arena(A,B,`<div class="icon">${D.i}</div><div class="say">${D.t}</div>`); sides({a:'on',b:'on'});
+      await count321(id);
+      setMid(`<div class="icon">${D.i}</div><div class="say">${D.go}</div><div class="watch" id="watch">٠٫٠</div><div class="controls" id="ctrl"></div>`);
+      const stop=stopwatch(id,'#watch');
+      try{ await choose([{k:'s',cls:'pink',html:D.stop}], id); } finally { stop(); }
+      SFX.buzz();
+      return pickSide(id,{label:D.judge||'مين ربح؟'});
+    }
+    case 'freeze': {
+      arena(A,B,'');
+      for(let r=1;r<=4;r++){
+        sides({a:'on',b:'on'}); setMid(`<div class="icon">${D.on.i}</div><div class="say">${D.on.t}</div>`);
+        if(musicOK) setMusic('dance',true); else { Beat.start(); Beat.fast(r>2); } if(r===1) speak(D.on.t);
+        await sleep(stopDelay()); alive(id); if(musicOK) setMusic('off',true); else Beat.stop();
+        sides({}); setMid(`<div class="icon">${D.off.i}</div><div class="say" style="color:var(--pink)">${D.off.t}</div>`);
+        SFX.buzz(); speak(D.off.t); await sleep(D.id==='updown'?1800:2600); alive(id);
+        if(musicOK) setMusic('low');
+        const k=await pickSide(id,{label:D.judge,note:'اكبسوا على الفائز',again:r<4});
+        if(k!=='again'){ setMusic('low'); return k; }
+      }
+      setMusic('low'); return 'tie';
+    }
+    case 'touch': {
+      arena(A,B,''); sides({a:'on',b:'on'});
+      const parts=shuffle(BODY).slice(0,5);
+      return quickfire(A,B,id,parts.length, async r=>{
+        const pt=parts[r];
+        setMid(`<div class="say">جاهزين…</div>`); await sleep(900-r*120); alive(id);
+        setMid(`<div class="icon pulse" style="font-size:clamp(90px,18vh,190px)">${pt.e}</div><div class="say">إلمس ${pt.t}!</div>`);
+        SFX.go(); speak('إلمس '+pt.t);
+      }, 'مين لمس أول؟');
+    }
+    case 'colors': {
+      arena(A,B,''); sides({a:'on',b:'on'});
+      const cs=shuffle(COLOR_LIST).slice(0,1);
+      return quickfire(A,B,id,cs.length, async r=>{
+        const c=cs[r];
+        setMid(`<div class="say">جاهزين…</div>`); await sleep(1200); alive(id);
+        setMid(`<div class="pulse" style="width:clamp(110px,22vh,220px);aspect-ratio:1;border-radius:50%;background:${c.c};box-shadow:0 0 0 8px rgba(255,255,255,.85)"></div><div class="say">إلمس شي ${c.n}!</div>`);
+        SFX.go(); speak('إلمس شي '+c.n);
+      }, 'مين لمس أول؟');
+    }
+    case 'wolf': {
+      arena(A,B,''); const a=$('.side.a'), b=$('.side.b'); let won=null;
+      [a,b].forEach(x=>{ x.classList.add('pick'); x.tabIndex=0; });
+      a.onclick=()=>{ won='a'; }; b.onclick=()=>{ won='b'; };
+      const wolfTie=`<div class="controls"><button class="tie" id="wolfTie">🤝 وصلوا مع بعض</button></div>`;
+      const tieOn=()=>{ const t=$('#wolfTie'); if(t) t.onclick=()=>{ won='tie'; }; };
+      try{
+        for(let r=0;r<14&&!won;r++){
+          setMid(`<div class="icon">🐺💤</div><div class="say">امشوا شوي شوي…</div><div class="note">اللي بيلمس الشاشة: اكبسوا عليه</div>${wolfTie}`); tieOn();
+          if(musicOK) setMusic('dance',true); else Beat.start(); if(r===0) speak('امشوا شوي شوي');
+          await waitOr(()=>won, stopDelay(), id); if(won) break;
+          if(musicOK) setMusic('off',true); else Beat.stop();
+          setMid(`<div class="icon pulse">🐺👀</div><div class="say" style="color:var(--pink)">الذيب بيطّلع! وقّفوا!</div><div class="note">اللي تحرّك… يرجع للحيط!</div>${wolfTie}`); tieOn();
+          SFX.roar(); speak('الذيب بيطّلع! وقّفوا!');
+          await waitOr(()=>won, 3000, id);
+        }
+      } finally { [a,b].forEach(x=>{ x.classList.remove('pick'); x.onclick=null; x.tabIndex=-1; }); Beat.stop(); }
+      setMusic('low');
+      return won || pickSide(id,{label:'مين أقرب للشاشة؟'});
+    }
+    case 'turn': {
+      // One try: first to turn on the right sound wins. Turning on a wrong sound loses. Nobody turned: same try again.
+      arena(A,B,''); sides({a:'on',b:'on'}); setMusic('turn');
+      const sa=$('.side.a'), sb=$('.side.b');
+      const tapSide=(withBtns)=>new Promise((res,rej)=>{
+        [sa,sb].forEach(x=>{ x.classList.add('pick'); x.tabIndex=0; });
+        sa.onclick=()=>res('a'); sb.onclick=()=>res('b');
+        if(withBtns){ const t=$('#turnTie'); if(t) t.onclick=()=>res('tie'); const rr=$('#turnRetry'); if(rr) rr.onclick=()=>res('retry'); }
+        const iv=setInterval(()=>{ if(id!==run){ clearInterval(iv); rej(new Quit()); } else if(!document.body.contains(sa)) clearInterval(iv); },200);
+      });
+      const unpick=()=>[sa,sb].forEach(x=>{ x.classList.remove('pick'); x.onclick=null; x.tabIndex=-1; });
+      const target=rnd(FARM);
+      setMid(`<div class="icon pulse" id="tgtIcon">${target.e}</div><div class="say">التفتوا بس على صوت ${target.n}!</div><div class="note">اسمعوه منيح قبل ما نبلّش</div><div class="controls" id="ctrl"></div>`);
+      await speak(`التفتوا بس على صوت ${target.n}. اسمعوه منيح`); await sleep(300); farmSound(target); alive(id);
+      while(true){
+        const k=await choose([{k:'hear',cls:'pink',html:`🔊 اسمعوا ${target.e} كمان`},{k:'go',cls:'go',html:'✋ جاهزين'}], id);
+        if(k==='go') break;
+        const ic=$('#tgtIcon'); if(ic){ ic.classList.remove('pulse'); void ic.offsetWidth; ic.classList.add('pulse'); }
+        farmSound(target);
+      }
+      while(true){
+        setMid(`<div class="icon">🙈</div><div class="say">ضهركم للشاشة!</div>`); speak('ضهركم للشاشة!'); await sleep(2200); alive(id);
+        const decoys=shuffle(FARM.filter(f=>f!==target)), nDecoy=1+Math.floor(Math.random()*4); let wrong=null;
+        for(let d=0; d<nDecoy && !wrong; d++){
+          const f=decoys[d%decoys.length];
+          setMid(`<div class="icon">${f.e}</div><div class="say">«${f.s}»</div><div class="note">حدا التفت غلط؟ اكبسوا عليه</div>`);
+          farmSound(f);
+          wrong=await Promise.race([tapSide(false), sleep(1800+Math.random()*1600).then(()=>null)]); unpick(); alive(id);
+        }
+        if(wrong){ const other=wrong==='a'?'b':'a'; SFX.buzz();
+          setMid(`<div class="icon">😅</div><div class="say">${esc((wrong==='a'?A:B).name)} التفت غلط!</div>`); speak('التفت غلط!'); await sleep(1800); alive(id);
+          setMusic('low'); return other; }
+        setMid(`<div class="icon pulse" style="font-size:clamp(90px,18vh,180px)">${target.e}</div><div class="say">«${target.s}»</div><div class="note">مين التفت أول؟</div><div class="controls"><button class="tie" id="turnTie">🤝 مع بعض</button><button class="tie" id="turnRetry">🔁 ما حدا التفت… من جديد</button></div>`);
+        farmSound(target);
+        const k=await tapSide(true); unpick(); alive(id);
+        if(k==='retry'){ speak('من جديد!'); await sleep(700); alive(id); continue; }
+        setMusic('low'); return k;
+      }
+    }
+    case 'memory': {
+      arena(A,B,''); sides({a:'on',b:'on'});
+      return quickfire(A,B,id,3, async r=>{
+        const n=3+r, set=shuffle(ANIMALS).slice(0,n), gone=Math.floor(Math.random()*n);
+        const grid=list=>`<div class="beats">${list.map(e=>`<div class="beat">${e}</div>`).join('')}</div>`;
+        setMid(`<div class="say">طّلعوا منيح!</div>${grid(set)}`); speak('طّلعوا منيح!'); await sleep(3500+r*800); alive(id);
+        setMid(`<div class="icon">🙈</div><div class="say">غمّضوا!</div>`); SFX.drum(); speak('غمّضوا!'); await sleep(2200); alive(id);
+        setMid(`<div class="say">مين اختفى؟</div>${grid(set.map((e,i)=>i===gone?'❓':e))}`); SFX.go(); speak('فتّحوا! مين اختفى؟');
+        return set[gone];
+      }, 'مين عرف أول؟');
+    }
+    case 'rhythm': {
+      arena(A,B,''); let len=3; setMusic('low');
+      while(true){
+        const pat=Array.from({length:len},()=>rnd(RHYTHM));
+        sides({}); setMid(`<div class="say">اسمعوا وطّلعوا!</div><div class="beats">${pat.map((p,i)=>`<div class="beat" id="bt${i}">${p.e}</div>`).join('')}</div><div class="note">👏 صفقة · 🦶 دبكة · 🙌 إيدين لفوق</div><div class="controls" id="ctrl"></div>`);
+        setMusic('low'); await sleep(600); alive(id);
+        for(let rep=0;rep<2;rep++){ for(let i=0;i<pat.length;i++){ const el=$('#bt'+i); el&&el.classList.add('on'); tone(pat[i].f,.18,pat[i].f<200?'sine':'triangle',.3); await sleep(520); alive(id); el&&el.classList.remove('on'); } await sleep(500); alive(id); }
+        for(const [p,s] of [[A,'a'],[B,'b']]){
+          setMusic('low'); sides(s==='a'?{a:'on',b:'dim'}:{a:'dim',b:'on'}); $('#mid .say').textContent=`دور ${p.name}: عيدها!`; speak('دور '+p.name);
+          await choose([{k:'ok',cls:'go',html:'✓ خلص'}], id);
+        }
+        sides({}); setMusic('low');
+        const k=await choose([{k:'more',cls:'pink',html:'🔥 أصعب!'},{k:'judge',cls:'go',html:'🏁 احكموا'}], id);
+        if(k==='judge') break; len=Math.min(len+2,7);
+      }
+      return pickSide(id,{note:'مين عاد الإيقاع صح؟ اكبسوا عليه'});
+    }
+  }
+}
+
+/* Quick-fire: several short points, the parent taps whoever got each one first. Returns 'a' | 'b' | 'tie' */
+async function quickfire(A,B,id,rounds,showRound,label){
+  const sc={a:0,b:0}; const a=$('.side.a'), b=$('.side.b');
+  const tally=()=>{ for(const [el,k] of [[a,'a'],[b,'b']]){ let t=el.querySelector('.tally'); if(!t){ t=document.createElement('div'); t.className='tally'; el.append(t); } t.textContent='⭐'.repeat(sc[k])||'·'; } };
+  tally();
+  for(let r=0;r<rounds;r++){
+    const reveal=await showRound(r); alive(id);
+    $('#mid').insertAdjacentHTML('beforeend',`<div class="note">${label}</div><div class="controls"><button class="tie" data-k="tie">🤝 مع بعض</button></div>`);
+    [a,b].forEach(s=>{ s.classList.add('pick'); s.tabIndex=0; });
+    const k=await new Promise((res,rej)=>{ a.onclick=()=>res('a'); b.onclick=()=>res('b');
+      $('#mid [data-k="tie"]').onclick=()=>res('tie');
+      const iv=setInterval(()=>{ if(id!==run){ clearInterval(iv); rej(new Quit()); } else if(!document.body.contains(a)) clearInterval(iv); },200); });
+    [a,b].forEach(s=>{ s.classList.remove('pick'); s.onclick=null; s.tabIndex=-1; });
+    if(k==='tie'){ sc.a++; sc.b++; } else sc[k]++;
+    tally(); SFX.ting();
+    if(reveal){ setMid(`<div class="icon pulse">${reveal}</div><div class="say">هاد اللي اختفى!</div>`); await sleep(1600); alive(id); }
+    else await sleep(500);
+  }
+  return sc.a===sc.b?'tie':(sc.a>sc.b?'a':'b');
+}
+// When the song stops: sometimes very fast, usually medium, sometimes long, so nobody can guess it.
+function stopDelay(){ const r=Math.random(); if(r<.3) return 1000+Math.random()*1500; if(r<.8) return 2800+Math.random()*3200; return 6500+Math.random()*3500; }
+async function waitOr(cond,ms,id){ const end=performance.now()+ms; while(performance.now()<end){ if(cond()) return; await sleep(100); alive(id); } }
+const COLOR_LIST=[{c:'#E53935',n:'أحمر'},{c:'#FDD835',n:'أصفر'},{c:'#1E88E5',n:'أزرق'},{c:'#43A047',n:'أخضر'},{c:'#FFFFFF',n:'أبيض'},{c:'#212121',n:'أسود'},{c:'#FB8C00',n:'برتقالي'},{c:'#EC407A',n:'زهري'}];
+const FARM=[{k:'rooster',e:'🐓',n:'الديك',s:'كوكوكوكووو',f:[900,1300,1600,1100]},{k:'dog',e:'🐶',n:'الكلب',s:'هو هو هو',f:[380,380,380]},{k:'cat',e:'🐱',n:'القطة',s:'مياااو',f:[700,950]},
+  {k:'frog',e:'🐸',n:'الضفدع',s:'قرقر قرقر',f:[160,140,160,140]},{k:'cow',e:'🐮',n:'البقرة',s:'موووو',f:[180]},{k:'sheep',e:'🐑',n:'الخروف',s:'ماااع',f:[520,480,520]},{k:'duck',e:'🦆',n:'البطة',s:'كاك كاك',f:[620,620]}];
+/* Synthesized animal sounds: shaped oscillators + noise through vowel-like filters. */
+let noiseBuf=null;
+function noise(c){ if(noiseBuf) return noiseBuf; noiseBuf=c.createBuffer(1,c.sampleRate,c.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; return noiseBuf; }
+function voice(c,t,{type='sawtooth',f=[],bp=null,q=4,lp=null,vib=0,vibRate=6,dur=.3,vol=.35,att=.02,rel=.08}){
+  const o=c.createOscillator(); o.type=type; const g=c.createGain(); let node=o;
+  f.forEach(([tt,fr],i)=>{ if(i===0) o.frequency.setValueAtTime(fr,t+tt); else o.frequency.linearRampToValueAtTime(fr,t+tt); });
+  if(vib){ const l=c.createOscillator(), lg=c.createGain(); l.frequency.value=vibRate; lg.gain.value=vib; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t+dur+.1); }
+  const chain=[];
+  if(bp){ const fl=c.createBiquadFilter(); fl.type='bandpass'; fl.Q.value=q; bp.forEach(([tt,fr],i)=>{ if(i===0) fl.frequency.setValueAtTime(fr,t+tt); else fl.frequency.linearRampToValueAtTime(fr,t+tt); }); chain.push(fl); }
+  if(lp){ const fl=c.createBiquadFilter(); fl.type='lowpass'; lp.forEach(([tt,fr],i)=>{ if(i===0) fl.frequency.setValueAtTime(fr,t+tt); else fl.frequency.linearRampToValueAtTime(fr,t+tt); }); chain.push(fl); }
+  chain.forEach(fl=>{ node.connect(fl); node=fl; });
+  node.connect(g).connect(c.destination);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+att); g.gain.setValueAtTime(vol,t+Math.max(att,dur-rel)); g.gain.linearRampToValueAtTime(0,t+dur);
+  o.start(t); o.stop(t+dur+.05);
+}
+function burst(c,t,{bp=800,q=1,dur=.06,vol=.4}){ const n=c.createBufferSource(); n.buffer=noise(c); const fl=c.createBiquadFilter(); fl.type='bandpass'; fl.frequency.value=bp; fl.Q.value=q; const g=c.createGain();
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur); n.connect(fl).connect(g).connect(c.destination); n.start(t); n.stop(t+dur+.02); }
+const ANIMAL_SFX={
+  dog(c,t){ for(const d of [0,.32]){ burst(c,t+d,{bp:900,q:.8,dur:.07,vol:.5}); voice(c,t+d,{f:[[0,320],[.05,420],[.16,180]],bp:[[0,900],[.16,500]],q:2,dur:.18,vol:.55,att:.005}); } },
+  cat(c,t){ voice(c,t,{f:[[0,520],[.25,820],[.75,480]],bp:[[0,1000],[.25,2200],[.75,900]],q:5,vib:12,vibRate:7,dur:.8,vol:.5,att:.06,rel:.2}); },
+  cow(c,t){ voice(c,t,{f:[[0,105],[.4,135],[1.3,95]],lp:[[0,350],[.4,1000],[1.3,300]],vib:3,vibRate:5,dur:1.4,vol:.65,att:.12,rel:.35}); },
+  rooster(c,t){ const n=[[0,.13,620,640],[.16,.13,880,900],[.32,.13,1040,1060],[.5,.7,1180,760]];
+    n.forEach(([d,du,f1,f2])=>voice(c,t+d,{f:[[0,f1],[du,f2]],bp:[[0,1600],[du,1300]],q:3,vib:d>=.5?18:0,vibRate:9,dur:du,vol:.42,att:.01,rel:.06})); },
+  duck(c,t){ for(const d of [0,.28]) voice(c,t+d,{f:[[0,280],[.15,230]],bp:[[0,1300],[.15,1100]],q:8,dur:.16,vol:.6,att:.005}); },
+  sheep(c,t){ voice(c,t,{f:[[0,430],[.8,390]],bp:[[0,1100],[.8,900]],q:4,vib:28,vibRate:8,dur:.85,vol:.5,att:.04,rel:.2}); },
+  frog(c,t){ for(const d of [0,.22]){ for(let k=0;k<5;k++) voice(c,t+d+k*.03,{type:'square',f:[[0,140],[.03,120]],lp:[[0,700]],dur:.025,vol:.45,att:.002,rel:.01}); } }
+};
+function farmSound(a){ if(!sfxOn||muted) return; const c=ctx(); if(!c) return; ANIMAL_SFX[a.k](c,c.currentTime+.02); }
+const BODY=[{e:'👃',t:'أنفك'},{e:'👂',t:'إذنك'},{e:'🦶',t:'رجلك'},{e:'🤚',t:'إيدك'},{e:'👄',t:'تمّك'},{e:'👀',t:'عيونك'},{e:'🦵',t:'ركبتك'},{e:'🫃',t:'بطنك'},{e:'💆',t:'راسك'},{e:'💪',t:'كتفك'}];
+const ANIMALS=['🐶','🐱','🐰','🦁','🐸','🐵','🐘','🦒','🐧','🐢','🐔','🐟','🦋','🐮'];
+
+/* Result: winner card, then stars fly into the scoreboard */
+/* Star race: every child has a lane; their picture moves toward the 🏆 as stars land on it. */
+function raceFinish(extra){ const mx=Math.max(0,...kids.map(k=>k.stars))+extra; G.finish=Math.max(G.finish||0, Math.ceil(G.total*1.4), mx+1); return G.finish; }
+function racePct(i){ return Math.min(1, kids[i].stars/(G.finish||1)); }
+function raceHTML(){
+  const top=Math.max(...kids.map(k=>k.stars));
+  const order=kids.map((k,i)=>i).sort((x,y)=>kids[y].stars-kids[x].stars||x-y);
+  return `<div class="race" id="race" style="--n:${kids.length}">${order.map(i=>{ const k=kids[i]; return `<div class="lane" id="lane-${i}" style="--c:${k.c}">
+    <div class="track"><span class="flag">🏆</span>
+      <div class="runner${k.stars>0&&k.stars===top?' lead':''}" id="jar-${i}" style="--p:${racePct(i)}"><span class="av">${av(k)}</span><span class="st">${toAr(k.stars)}</span></div>
+    </div></div>`; }).join('')}</div>`;
+}
+// Re-order the lanes most-stars-first, sliding each lane to its new place.
+function resortRace(){
+  const race=$('#race'); if(!race) return;
+  const lanes=[...race.children], before=new Map(lanes.map(l=>[l,l.getBoundingClientRect().top]));
+  const idx=l=>+l.id.split('-')[1];
+  lanes.sort((x,y)=>kids[idx(y)].stars-kids[idx(x)].stars||idx(x)-idx(y)).forEach(l=>race.append(l));
+  let up=false;
+  lanes.forEach(l=>{ const d=before.get(l)-l.getBoundingClientRect().top; if(!d) return;
+    l.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:1100,easing:'ease-in-out'});
+    if(d>0){ up=true; l.classList.add('moved'); setTimeout(()=>l.classList.remove('moved'),2200); } });
+  if(up) setTimeout(()=>{ tone(660,.12,'triangle',.2); tone(990,.2,'triangle',.2,.1); },300);
+  return up;
+}
+function updateJar(i){ const d=$('#jar-'+i); if(!d) return; d.querySelector('.st').textContent=toAr(kids[i].stars); d.style.setProperty('--p',racePct(i));
+  d.classList.remove('bump'); void d.offsetWidth; d.classList.add('bump');
+  const top=Math.max(...kids.map(k=>k.stars)); kids.forEach((k,j)=>{ const r=$('#jar-'+j); if(r) r.classList.toggle('lead',k.stars>0&&k.stars===top); }); }
+function flyStar(i,delay,n=0){ return new Promise(res=>{ setTimeout(()=>{
+  const jar=$('#jar-'+i), from=$('#burst'); if(!jar||!from){ res(); return; }
+  const tgt=jar.querySelector('.av')||jar;
+  const a=from.getBoundingClientRect(), b=tgt.getBoundingClientRect();
+  const s=document.createElement('span'); s.className='fly'; s.textContent='⭐'; document.body.append(s);
+  const x0=a.left+a.width/2-28, y0=a.top+a.height/2-28, x1=b.left+b.width/2-28, y1=b.top+b.height/2-28;
+  SFX.whoosh();
+  const an=s.animate([{transform:`translate(${x0}px,${y0}px) scale(.5)`},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-80}px) scale(1.5)`,offset:.45},{transform:`translate(${x1}px,${y1}px) scale(.6)`}],{duration:380,easing:'ease-in-out'});
+  an.onfinish=()=>{ s.remove(); tone(1100+n*90,.16,'triangle',.22); tone(1650+n*90,.22,'triangle',.18,.07); res(); };
+}, delay); }); }
+async function giveStars(list,id){
+  // one star at a time so each child sees their own star land
+  let n=0;
+  for(const [i,cnt] of list){ for(let r=0;r<cnt;r++){ await flyStar(i,0,n++); kids[i].stars++; updateJar(i); await sleep(40); alive(id); } }
+  await sleep(800); alive(id); const moved=resortRace(); await sleep(moved===false?100:1300); alive(id);
+}
+
+async function result(res,A,B,id,{mult=1,D=null,stars=null,headline=null,note=null,next=null,showWinner=true}={}){
+  const W = res==='a'?A:res==='b'?B:null, L = res==='a'?B:res==='b'?A:null;
+  const msg = headline || (W ? `برافو ${W.name}!` : 'تعادل! الاتنين أبطال!');
+  const sub = note || (W ? '' : 'الاتنين بياخدوا ⭐⭐');
+  if(!stars){ stars=[];
+    if(!W){ stars.push([A.i,2*mult],[B.i,2*mult]); }
+    else { stars.push([W.i,2*mult],[L.i,1*mult]); kids[W.i].wins++; if(D) kids[W.i].byDuel[D.id]=(kids[W.i].byDuel[D.id]||0)+1; }
+  }
+  const pending=Math.max(0,...stars.map(x=>x[1])); raceFinish(pending);
+  const duel = L && L.i!==undefined && L.i>=0 && kids[L.i];
+  const hero = W&&showWinner
+    ? `<div class="podium"><div class="winner" id="burst" style="--c:${W.c}"><span class="wcrown">👑</span><div class="em">${av(W)}</div><div class="nm">${esc(W.name)}</div></div>
+       ${duel?`<div class="brave" style="--c:${L.c}"><div class="em">${av(L)}</div><div class="nm">${esc(L.name)}</div><div class="badge-b">⭐ نجمة الشجاعة</div></div>`:''}</div>`
+    : `<div class="big-icon" id="burst">${W?'🏆':'🤝'}</div>`;
+  screen(`<div class="center result">
+    ${hero}
+    <div class="title" style="font-size:clamp(28px,4.2vw,52px)">${esc(msg)}</div>
+    ${sub?`<div class="lead">${esc(sub)}</div>`:''}
+    ${raceHTML()}
+    <div class="controls" id="ctrl"></div></div>`);
+  setMusic('high'); SFX.fanfare(); confetti(40); speak(msg+(sub?'. '+sub:''));
+  await sleep(600); alive(id);
+  await giveStars(stars,id);
+  await choose([{k:'n',cls:'go big',html:next||(G.round>=G.total?'🏆 النتيجة!':'الجولة الجاية ▶')}], id);
+}
+
+/* ---------- Team round ---------- */
+async function teamRound(id,mult){
+  const order=shuffle(kids.map((k,i)=>i)), half=Math.ceil(order.length/2);
+  const red=order.slice(0,half), blue=order.slice(half);
+  const R={...TEAM.red}, Bl={...TEAM.blue};
+  setMusic('high'); arena(R,Bl,`<div class="say">🔴 فريق ضد فريق 🔵</div><div class="note">القرعة!</div>`,true);
+  speak('فريق ضد فريق! القرعة!'); await sleep(1200); alive(id);
+  for(let n=0;n<order.length;n++){ const i=order[n], isRed=n<half;
+    const box=$(isRed?'.side.a':'.side.b'); let mem=box.querySelector('.members'); if(!mem){ mem=document.createElement('div'); mem.className='members'; box.append(mem); }
+    const c=document.createElement('span'); c.innerHTML=av(kids[i])+' '+esc(kids[i].name); c.style.animation='pop .4s cubic-bezier(.3,1.6,.5,1)'; mem.append(c);
+    SFX.drum(); await sleep(500); alive(id); }
+  SFX.ting(); await sleep(1100); alive(id);
+  R.members=red.map(P); Bl.members=blue.map(P);
+  let T=pickTeamTask(); let k; let relayNote=null;
+  const a=()=>$('.side.a'), b=()=>$('.side.b');
+  if(T.kind==='fast'){
+    // The task stays secret until "يلا!", so nobody can start early.
+    await explain(R,Bl,{i:'🤫',t:'⚡ مين أسرع؟',how:['🔴 الأحمر ضد 🔵 الأزرق','المهمة سرّ! رح تطلع بعد «يلا»','أول فريق بيخلّص بيربح']},id,{mult});
+    while(true){
+      setMusic('low'); arena(R,Bl,`<div class="icon">🤫</div><div class="say">شو رح تكون المهمة؟</div>`); sides({a:'on',b:'on'});
+      await count321(id);
+      setMid(`<div class="icon pulse" style="font-size:clamp(90px,18vh,180px)">${T.i}</div><div class="say" style="font-size:clamp(34px,5vw,64px)">${T.t}</div><div class="note">${T.do}</div>${timerHTML(15)}<div class="note">اكبسوا على أول فريق بيخلّص</div><div class="controls"><button class="tie" id="falseStart">🔁 بدري! من جديد</button></div>`);
+      SFX.go(); speak(T.t);
+      const tp=countdownTimer(15,id,{});
+      [a(),b()].forEach(x=>{ x.classList.add('pick'); x.tabIndex=0; });
+      k=await Promise.race([tp.then(()=>null), new Promise(res=>{ a().onclick=()=>res('a'); b().onclick=()=>res('b'); $('#falseStart').onclick=()=>res('again'); })]);
+      [a(),b()].forEach(x=>{ x.classList.remove('pick'); x.onclick=null; });
+      if(k==='again'){ Beat.stop(); stopTimers(); speak('بدري! من جديد'); T=pickTeamTaskOf('fast'); await sleep(700); alive(id); continue; }
+      if(!k) k=await pickSide(id,{label:'مين خلّص أول؟'}); else { Beat.stop(); stopTimers(); }
+      break;
+    }
+  } else if(T.kind==='statue'){
+    // Dance with the song; it stops at a random moment and a pose appears. First team fully frozen in the pose scores.
+    await explain(R,Bl,{i:T.i,t:T.t,how:['🔴 الأحمر ضد 🔵 الأزرق','الأغنية شغّالة: ارقصوا كلكم','لما توقف بتطلع وضعية: اعملوها كلكم وتجمّدوا!','أول فريق كله بيعملها صح بياخد نقطة. ٣ مرات']},id,{mult});
+    arena(R,Bl,''); const A_=a(), B_=b(); const pts={a:0,b:0}; const poses=shuffle(POSES).slice(0,3);
+    const tally=()=>{ for(const [el,key] of [[A_,'a'],[B_,'b']]){ let t=el.querySelector('.tally'); if(!t){ t=document.createElement('div'); t.className='tally'; el.append(t); } t.textContent='⭐'.repeat(pts[key])||'·'; } };
+    tally();
+    for(let r=0;r<3;r++){
+      sides({a:'on',b:'on'}); setMid(`<div class="note" style="color:var(--sun);font-weight:800">${toAr(r+1)} من ٣</div><div class="icon">💃</div><div class="say">ارقصوا!</div>`);
+      if(musicOK) setMusic('dance',true); else { Beat.start(); } if(r===0) speak('ارقصوا!');
+      await sleep(stopDelay()); alive(id); if(musicOK) setMusic('off',true); else Beat.stop();
+      const ps=poses[r]; SFX.buzz();
+      setMid(`<div class="icon pulse" style="font-size:clamp(90px,18vh,180px)">${ps.e}</div><div class="say" style="color:var(--sun)">${ps.t}</div><div class="note">أول فريق كله بيعملها وبيتجمّد… اكبسوا عليه</div><div class="controls"><button class="tie" id="stTie">🤝 مع بعض</button><button class="tie" id="stNone">ولا فريق</button></div>`);
+      speak(ps.t);
+      [A_,B_].forEach(x=>{ x.classList.add('pick'); x.tabIndex=0; });
+      const w=await new Promise((res,rej)=>{ A_.onclick=()=>res('a'); B_.onclick=()=>res('b'); $('#stTie').onclick=()=>res('tie'); $('#stNone').onclick=()=>res('none');
+        const iv=setInterval(()=>{ if(id!==run){ clearInterval(iv); rej(new Quit()); } else if(!document.body.contains(A_)) clearInterval(iv); },200); });
+      [A_,B_].forEach(x=>{ x.classList.remove('pick'); x.onclick=null; x.tabIndex=-1; });
+      if(w==='tie'){ pts.a++; pts.b++; } else if(w==='a'||w==='b') pts[w]++;
+      tally(); if(w!=='none') SFX.ting(); await sleep(600); alive(id);
+    }
+    setMusic('low'); sides({});
+    k = pts.a===pts.b ? 'tie' : (pts.a>pts.b?'a':'b');
+  } else {
+    // Relays. In the task relay the bigger team does fewer reps each, so both teams do about the same total.
+    const S=Math.min(red.length,blue.length), Bg=Math.max(red.length,blue.length);
+    const jobs=team=>team.map((_,j)=>{ const t=RELAY_TASKS[j%RELAY_TASKS.length]; const c=team.length>S?Math.max(2,Math.round(t.b*S/Bg)):t.b; return {e:t.e,n:t.n,c}; });
+    const J={a:jobs(red), b:jobs(blue)};
+    const need={a:T.kind==='relay'?Bg:red.length, b:T.kind==='relay'?Bg:blue.length};
+    const how=['🔴 الأحمر ضد 🔵 الأزرق',T.do];
+    if(T.kind==='taskrelay'&&red.length!==blue.length) how.push('الفريق الأكبر عدده أقل بكل مهمة، عشان تكون عادلة');
+    if(T.kind==='relay'&&red.length!==blue.length) how.push('الفريق الأصغر: أول واحد فيه بيرجع يلعب بالآخر');
+    how.push(TEAM_RULE[T.kind]);
+    if(T.kind==='taskrelay'){ R.members=red.map((i,j)=>({...P(i),name:P(i).name+' · '+J.a[j].e+' '+toAr(J.a[j].c)})); Bl.members=blue.map((i,j)=>({...P(i),name:P(i).name+' · '+J.b[j].e+' '+toAr(J.b[j].c)})); }
+    await explain(R,Bl,{i:T.i,t:T.t,how},id,{mult});
+    setMusic('low'); arena(R,Bl,`<div class="icon">${T.i}</div><div class="say">${T.t}</div>`); sides({a:'on',b:'on'});
+    // Turn by turn: one player at a time with their own stopwatch, so the parent only follows one child.
+    const A_=a(), B_=b(); const tot={a:0,b:0}, done={a:0,b:0};
+    const turns=[]; for(let i=0;i<Math.max(need.a,need.b);i++){ if(i<need.a) turns.push(['a',i]); if(i<need.b) turns.push(['b',i]); }
+    const fmt=v=>toAr(v.toFixed(1));
+    const mark=(curKey,curIdx)=>{ for(const [el,key] of [[A_,'a'],[B_,'b']]){
+      const ms=el.querySelectorAll('.members span'), n=ms.length;
+      ms.forEach((m,j)=>{ const fin=done[key]>=need[key]||j<Math.min(done[key],n)&&!(key===curKey&&j===curIdx%n); const cur=key===curKey&&j===curIdx%n;
+        m.style.opacity=fin&&!cur?'.45':'1'; m.style.textDecoration=fin&&!cur?'line-through':'none'; m.style.outline=cur?'4px solid var(--sun)':'none'; m.style.transform=cur?'scale(1.12)':'none'; });
+      let t=el.querySelector('.tally'); if(!t){ t=document.createElement('div'); t.className='tally'; el.append(t); }
+      t.textContent='⏱️ '+fmt(tot[key]); } };
+    for(const [key,i] of turns){
+      const team=key==='a'?red:blue, who=P(team[i%team.length]), J1=T.kind==='taskrelay'?J[key][i]:null;
+      sides(key==='a'?{a:'on',b:'dim'}:{a:'dim',b:'on'}); mark(key,i);
+      const what=J1?`<bdi>${J1.e} ${toAr(J1.c)} ${J1.n}</bdi>`:esc(T.do.replace('كل واحد بدوره ','').replace(' وبيضرب كفّ للي بعده',''));
+      setMid(`<div class="note">${key==='a'?'🔴':'🔵'} دور</div><div class="say">${av(who)} ${esc(who.name)}</div><div class="note" style="font-size:clamp(22px,3vw,34px);color:var(--paper)">${what}</div><div class="controls" id="ctrl"></div>`);
+      speak('دور '+who.name);
+      await choose([{k:'go',cls:'go',html:'▶ يلا'}], id);
+      SFX.go();
+      setMid(`<div class="say">${av(who)} ${esc(who.name)}</div><div class="note" style="font-size:clamp(22px,3vw,34px);color:var(--paper)">${what}</div><div class="watch" id="watch">٠٫٠</div><div class="controls" id="ctrl"></div>`);
+      const stop=stopwatch(id,'#watch'); let t=0;
+      try{ await choose([{k:'d',cls:'pink',html:'✓ خلص'}], id); } finally { t=stop(); }
+      tot[key]+=t; done[key]++; SFX.ting(); mark(null,-1); await sleep(500); alive(id);
+    }
+    sides({});
+    const diff=Math.abs(tot.a-tot.b);
+    k = diff<.5 ? 'tie' : (tot.a<tot.b?'a':'b');
+    relayNote=`🔴 ${fmt(tot.a)} ثانية · 🔵 ${fmt(tot.b)} ثانية`;
+  }
+  const list=[];
+  if(k==='tie') red.concat(blue).forEach(i=>list.push([i,2*mult]));
+  else { const Wt=k==='a'?red:blue, Lt=k==='a'?blue:red; Wt.forEach(i=>{ list.push([i,2*mult]); kids[i].wins++; }); Lt.forEach(i=>list.push([i,1*mult])); }
+  const Wteam=k==='a'?R:k==='b'?Bl:null;
+  await result(k, R, Bl, id, {stars:list,
+    headline: Wteam?`فريق ${Wteam.name} ربح!`:'تعادل! الفريقين أبطال!',
+    note: (relayNote?relayNote+' — ':'')+(Wteam?'الفائزين ⭐⭐ والفريق التاني ⭐':'كل واحد بياخد ⭐⭐')});
+}
+
+/* ---------- Adults duel (kids judge, every kid gets a star) ---------- */
+async function adultsDuel(id){
+  const [A0,B0]=shuffle(adults).slice(0,2); const A={...A0,adult:true}, B={...B0,adult:true};
+  const pool=DUELS.filter(d=>ADULT_DUELS.includes(d.id)); const D=pool.length?rnd(pool):rnd(DUELS);
+  setRound('👨‍👩‍👧 جولة الكبار');
+  setMusic('high'); arena(A,B,'',true); setMid('<div class="vs-mark">VS</div>'); SFX.vs();
+  await speak(`${A.name} ضد ${B.name}!`); await sleep(600); alive(id);
+  await explain(A,B,{...D,how:[...D.how.slice(0,-1),'والأطفال هم الحكّام! صرّخوا مين ربح']},id,{});
+  const res=await playDuel(D,A,B,id);
+  const W=res==='a'?A:res==='b'?B:null;
+  await result(res, A, B, id, {stars:kids.map((k,i)=>[i,1]),
+    headline: W?`${W.name} ربح!`:'تعادل!', note:'وكل الحكّام بياخدوا ⭐', next:'نرجع للمبارزات ▶'});
+}
+
+function endGame(id){
+  Beat.stop(); if(id!==run) return;
+  const order=kids.map((k,i)=>i).sort((a,b)=>kids[b].stars-kids[a].stars);
+  const used=new Set(), titles={};
+  order.forEach((i,rank)=>{
+    if(rank===0){ titles[i]=TITLES[0]; used.add(TITLES[0]); return; }
+    const won=Object.keys(kids[i].byDuel).map(d=>DUEL_TITLE[d]).filter(t=>t&&!used.has(t));
+    const t=won[0]||shuffle(TITLES.slice(1)).find(x=>!used.has(x))||'🌟 بطل'; titles[i]=t; used.add(t);
+  });
+  const top=kids[order[0]].stars; const best=order.filter(i=>kids[i].stars===top).slice(0,3);
+  $('#heroes').innerHTML=best.map((i,n)=>`<div class="hero-card" style="animation-delay:${n*.2}s"><div class="hero-pic" style="--c:${kids[i].c}"><span class="crown-top">👑</span>${av(kids[i])}</div><div class="hero-name">${esc(kids[i].name)}</div><div class="hero-sub">⭐ بطل اللعبة ⭐ ${toAr(kids[i].stars)}</div></div>`).join('');
+  const c=$('#crowns'); c.innerHTML='';
+  order.forEach((i,n)=>{ const k=kids[i]; const d=document.createElement('div'); d.className='crown'; d.style.animationDelay=(n*.15)+'s'; d.style.setProperty('--c',k.c);
+    d.innerHTML=`<div class="c">👑</div><div class="em">${av(k)}</div><div class="nm">${esc(k.name)}</div><div class="ttl">${titles[i]}</div><div class="st">⭐ ${toAr(k.stars)}</div>`; c.append(d); });
+  show('end'); confetti(80); SFX.fanfare(); setMusic('high');
+  speak(`بطل اللعبة: ${best.map(i=>kids[i].name).join(' و ')}! وبرافو، كلكم أبطال!`);
+}
+
+/* ---------- Menu & controls ---------- */
+function stopAll(){ run++; Beat.stop(); setMusic('off',true); try{ speechSynthesis.cancel(); }catch(e){} document.querySelectorAll('.confetti,.fly').forEach(e=>e.remove()); $('#screen').classList.remove('shake'); }
+function closeMenu(){ $('#menu').hidden=true; $('#menuBtn').setAttribute('aria-expanded','false'); }
+$('#menuBtn').onclick=e=>{ e.stopPropagation(); const m=$('#menu'); m.hidden=!m.hidden; $('#menuBtn').setAttribute('aria-expanded', String(!m.hidden)); };
+document.addEventListener('click',e=>{ if(!$('#menu').hidden && !e.target.closest('#menu')) closeMenu(); });
+$('#startBtn').onclick=startGame;
+$('#againBtn').onclick=()=>{ startGame(); };
+$('#editBtn').onclick=()=>{ stopAll(); renderSetup(); show('setup'); lobbyStart(); };
+$('#quitBtn').onclick=()=>{ closeMenu(); stopAll(); renderSetup(); show('setup'); lobbyStart(); };
+$('#skipBtn').onclick=async ()=>{ closeMenu(); if(!G) return; stopAll(); lobbyStop(); const id=run; try{ await loop(id); }catch(e){ if(!(e instanceof Quit)) console.error(e); } };
+$('#muteBtn').onclick=()=>{ closeMenu(); muted=!muted; $('#muteBtn').textContent=muted?'🔊 شغّل الصوت':'🔇 كتم الصوت';
+  if(muted){ try{ speechSynthesis.cancel(); }catch(e){} lobby.pause(); } else if(lobbyOn){ lobby.play().catch(()=>{}); } if(musicOK&&mLevel!=='off'){ if(!muted&&music.paused) music.play().catch(()=>{}); applyVol(true); } };
+$('#fsBtn').onclick=()=>{ closeMenu(); try{ if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen().catch(()=>{}); }catch(e){} };
+
+const st=load(); kids=st.kids; adults=st.adults||[];
+renderSetup();
+})();
+</script>
+
+</body>
+</html>
