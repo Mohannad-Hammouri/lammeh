@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0a1d">
+<title>الأرضية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0a1d;--bg2:#15112e;--panel:#1b1638;--line:#2c2557;--ink:#f3f0ff;--mut:#9d95c9;
+  --gold:#ffc23d;--ok:#3ee07f;--bad:#ff4f5e;--amber:#ffa53d;
+  --disp:'Lalezar','Tajawal',system-ui,sans-serif;--body:'Tajawal',system-ui,sans-serif;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--body);overflow-x:hidden}
+body.host{overflow:hidden;background:radial-gradient(1200px 700px at 50% 110%,#2a1f63 0%,transparent 60%),radial-gradient(900px 500px at 50% -20%,#1d1546 0%,transparent 70%),var(--bg)}
+button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:12px 18px;min-height:48px;cursor:pointer;color:var(--ink);background:var(--line);transition:transform .12s,filter .12s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn-gold{background:var(--gold);color:#241a00}
+.btn-ok{background:var(--ok);color:#03210f}
+.btn-amber{background:var(--amber);color:#2a1300}
+.btn-ghost{background:transparent;border:2px solid var(--line)}
+input,select{font:inherit;font-size:18px;width:100%;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);color:var(--ink)}
+.mut{color:var(--mut)}
+.disp{font-family:var(--disp);font-weight:400;letter-spacing:0}
+.hidden{display:none!important}
+
+/* ---------- host layout ---------- */
+#host{height:100vh;display:grid;grid-template-rows:auto 1fr;padding:18px 26px 22px;gap:14px}
+.top{display:flex;align-items:center;gap:16px}
+.logo{font-family:var(--disp);font-size:40px;line-height:1;display:flex;align-items:center;gap:12px}
+.logo i{display:inline-grid;grid-template-columns:repeat(2,12px);gap:3px;transform:rotate(45deg)}
+.logo i b{width:12px;height:12px;border-radius:3px;background:var(--gold)}
+.logo i b:nth-child(2){background:#3ec1ff}.logo i b:nth-child(3){background:#ff4d6d}.logo i b:nth-child(4){background:#7cf06b}
+.top .sp{flex:1}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px;white-space:nowrap}
+.stage{min-height:0;position:relative}
+
+/* lobby */
+.lobby{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px;height:100%}
+.joinbox{background:linear-gradient(160deg,#211a4a,#15112e);border:1px solid var(--line);border-radius:28px;padding:30px;display:flex;flex-direction:column;gap:18px;justify-content:center;align-items:center;text-align:center}
+.joinbox h1{font-family:var(--disp);font-weight:400;font-size:clamp(44px,5vw,76px);line-height:1.05;margin:0}
+.code{font-family:var(--disp);font-size:clamp(58px,7vw,110px);letter-spacing:.12em;line-height:1;color:var(--gold)}
+#qr{background:#fff;padding:12px;border-radius:18px;line-height:0}
+#qr img,#qr canvas{width:170px;height:170px}
+.side{display:flex;flex-direction:column;gap:16px;min-height:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px 20px}
+.plist{display:flex;flex-wrap:wrap;gap:10px}
+.pl{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:999px;background:var(--bg2);font-weight:800;font-size:18px;animation:pop .4s}
+.dot{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.pl .x{background:none;min-height:0;padding:0 4px;color:var(--mut);font-size:16px}
+.setrow{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:40px;padding:6px 14px;font-size:16px;background:var(--bg2)}
+.seg button[aria-pressed=true]{background:var(--gold);color:#241a00}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* pick */
+.pick{display:grid;grid-template-rows:auto 1fr auto;height:100%;gap:14px}
+.pickhead{display:flex;align-items:end;gap:20px;flex-wrap:wrap}
+.pickhead h2{font-family:var(--disp);font-weight:400;font-size:44px;margin:0;line-height:1}
+.catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;overflow:auto;align-content:start;padding:4px}
+.cat{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:4/3;background:#221c46 center/cover no-repeat;border:3px solid transparent;display:flex;align-items:flex-end}
+.cat::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,8,25,.95) 8%,rgba(10,8,25,.15) 70%)}
+.cat .nm{position:relative;padding:10px 12px;font-weight:800;font-size:17px;line-height:1.2}
+.cat .by{position:absolute;top:8px;inset-inline-start:8px;padding:3px 10px;border-radius:999px;font-weight:800;font-size:14px;color:#14102b}
+.cat.off{filter:grayscale(1);opacity:.35}
+.cat.taken{border-color:var(--c)}
+.pickfoot{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+
+/* board */
+.boardwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;height:100%}
+.floorbox{position:relative;perspective:1500px;display:grid;place-items:center;min-height:0}
+.floor{display:grid;gap:10px;transform:rotateX(30deg);transform-origin:50% 55%;width:min(84%,calc((100vh - 200px) * var(--ar) * 1.05));padding:16px;border-radius:26px;background:linear-gradient(#0a0820,#0a0820) padding-box;box-shadow:0 40px 80px -30px #000,0 0 0 2px #241d4d,0 0 120px -20px rgba(120,90,255,.35)}
+.tile{position:relative;aspect-ratio:1.25;border-radius:14px;background:var(--c);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px;overflow:hidden;transition:filter .2s,transform .25s,box-shadow .2s;
+  background-image:linear-gradient(155deg,rgba(255,255,255,.35),rgba(255,255,255,0) 45%),linear-gradient(to top,rgba(0,0,0,.28),rgba(0,0,0,0) 60%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),0 8px 0 -2px rgba(0,0,0,.35)}
+.tile .o{font-family:var(--disp);font-size:clamp(16px,2.1vw,34px);line-height:1;color:#120d29;text-shadow:0 1px 0 rgba(255,255,255,.3)}
+.tile .k{font-weight:800;font-size:clamp(11px,1vw,15px);color:#120d29;opacity:.8;margin-top:4px;line-height:1.15}
+.tile.void{visibility:hidden}
+.tile.dim{filter:saturate(.35) brightness(.45)}
+.tile.lit{filter:brightness(1.35);box-shadow:inset 0 0 0 4px #fff,0 0 40px 6px var(--gold);transform:translateZ(18px)}
+.tile.tgt{animation:tgt 1s infinite}
+.tile.fight{box-shadow:inset 0 0 0 5px #fff,0 0 60px 10px #fff;transform:translateZ(24px)}
+.tile.flip{animation:flip .9s}
+@keyframes tgt{50%{box-shadow:inset 0 0 0 5px var(--gold),0 0 34px 4px var(--gold)}}
+@keyframes flip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg) translateZ(20px)}100%{transform:rotateY(0)}}
+.standings{display:flex;flex-direction:column;gap:8px;overflow:auto}
+.st{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--panel);border-radius:14px;padding:10px 12px;font-weight:800}
+.st.out{opacity:.35;text-decoration:line-through}
+.st .n{font-family:var(--disp);font-size:24px;font-weight:400}
+.status{font-family:var(--disp);font-size:34px;line-height:1.15;text-align:center;margin:0 0 6px}
+.banner{position:absolute;inset-inline:0;top:6px;text-align:center;pointer-events:none;z-index:3}
+.banner .status{display:inline-block;background:rgba(12,10,29,.82);padding:10px 26px;border-radius:18px;border:1px solid var(--line)}
+
+/* duel */
+.duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr) minmax(0,1fr);gap:22px;height:100%;align-items:stretch}
+.side-p{border-radius:28px;background:var(--panel);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;transition:all .25s;position:relative;overflow:hidden}
+.side-p::before{content:"";position:absolute;inset:0;background:var(--c);opacity:.12;transition:opacity .25s}
+.side-p.act{border-color:var(--c);box-shadow:0 0 0 4px var(--c),0 0 80px -10px var(--c)}
+.side-p.act::before{opacity:.28}
+.side-p > *{position:relative}
+.side-p .nm{font-family:var(--disp);font-size:clamp(26px,3vw,46px);line-height:1.05;text-align:center}
+.clock{font-family:var(--disp);font-size:clamp(64px,8.5vw,150px);line-height:1;font-variant-numeric:tabular-nums;direction:ltr}
+.clock.low{color:var(--bad);animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.06)}}
+.side-p .tag{font-weight:800;font-size:16px;padding:4px 12px;border-radius:999px;background:rgba(0,0,0,.35)}
+.mid{display:grid;grid-template-rows:auto 1fr auto;gap:12px;min-height:0}
+.cattitle{text-align:center;font-family:var(--disp);font-size:clamp(26px,2.8vw,42px);line-height:1}
+.frame{position:relative;border-radius:26px;overflow:hidden;background:#0a0820;box-shadow:0 0 0 3px #2c2557,0 30px 60px -25px #000;min-height:0}
+.frame .bgimg{position:absolute;inset:-30px;background:center/cover no-repeat;filter:blur(28px) brightness(.55);transform:scale(1.1)}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:imgin .25s ease-out}
+.frame .swatch{position:absolute;inset:8%;border-radius:22px;box-shadow:0 0 0 4px rgba(255,255,255,.15);animation:imgin .25s}
+@keyframes imgin{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.frame .ans{position:absolute;inset-inline:0;bottom:0;padding:16px;text-align:center;font-family:var(--disp);font-size:clamp(30px,3.6vw,56px);line-height:1.1;background:linear-gradient(transparent,rgba(0,0,0,.85) 40%)}
+.frame .ans.ok{color:var(--ok)}.frame .ans.pass{color:var(--amber)}
+.frame .center{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
+.bigcount{font-family:var(--disp);font-size:clamp(120px,16vw,260px);line-height:1;color:var(--gold);animation:pop .5s}
+.judge{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.judge button{min-height:44px;font-size:16px}
+.vs{font-family:var(--disp);font-size:clamp(60px,8vw,120px);color:var(--gold);line-height:1}
+.heard{font-size:18px;min-height:27px;text-align:center;color:var(--mut)}
+
+/* end */
+.endwrap{display:grid;place-items:center;height:100%;text-align:center;gap:10px}
+.crown{font-family:var(--disp);font-size:clamp(60px,8vw,130px);line-height:1}
+.rank{display:flex;flex-direction:column;gap:8px;min-width:min(520px,90vw)}
+
+.overlay{position:fixed;inset:0;background:rgba(8,6,20,.82);display:grid;place-items:center;z-index:50;text-align:center}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:10px 20px;border-radius:14px;font-weight:700;z-index:60;animation:pop .3s}
+
+/* ---------- phone ---------- */
+#phone{max-width:560px;margin:0 auto;min-height:100vh;padding:max(16px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.ph-top{display:flex;align-items:center;gap:10px}
+.ph-top .logo{font-size:28px}
+.ph-top .me{margin-inline-start:auto;display:flex;align-items:center;gap:8px;font-weight:800}
+.instr{border-radius:16px;padding:12px 16px;font-weight:800;font-size:18px;background:var(--panel);border-inline-start:6px solid var(--gold)}
+.ph-big{font-family:var(--disp);font-size:44px;line-height:1.1;text-align:center}
+.ph-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ph-cats .cat{aspect-ratio:16/10}
+.ph-cats button.cat{padding:0;min-height:0;font-weight:inherit;text-align:start}
+.ph-cats .cat.mine{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+.mini{display:grid;gap:6px}
+.mini button{aspect-ratio:1.2;min-height:0;padding:4px;border-radius:10px;font-size:12px;line-height:1.1;font-weight:800;color:#120d29;background:var(--c)}
+.mini button.void{visibility:hidden}
+.mini button.tgt{animation:tgt 1s infinite;box-shadow:0 0 0 3px #fff}
+.mini button:disabled{opacity:.35}
+.ph-clock{font-family:var(--disp);font-size:96px;line-height:1;text-align:center;direction:ltr;font-variant-numeric:tabular-nums}
+.ph-clock.low{color:var(--bad)}
+.mic{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:18px}
+.mic i{width:16px;height:16px;border-radius:50%;background:var(--mut)}
+.mic.on i{background:var(--bad);animation:pulse .6s infinite alternate}
+.ph-heard{min-height:60px;text-align:center;font-size:24px;font-weight:800;background:var(--bg2);border-radius:16px;padding:12px}
+.ph-btn{width:100%;font-size:24px;min-height:72px;border-radius:20px}
+.ph-ans{font-family:var(--disp);font-size:48px;line-height:1.1;text-align:center;padding:16px;border-radius:20px;background:var(--panel)}
+.turnbar{display:flex;justify-content:space-between;gap:10px;font-weight:800}
+.turnbar span{flex:1;text-align:center;padding:10px;border-radius:14px;background:var(--panel)}
+.turnbar span.act{background:var(--c);color:#120d29}
+@media (max-width:900px){
+  #host{padding:12px;overflow:auto;height:auto;min-height:100vh}
+  body.host{overflow:auto}
+  .lobby,.boardwrap{grid-template-columns:1fr}
+  .duel{grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(320px,1fr)}
+  .duel .mid{grid-column:1/-1;grid-row:2}
+  .floor{transform:rotateX(20deg);width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const CATS=[{"k":"teams","n":"منتخبات","t":"wiki","i":[["Brazil national football team","البرازيل","برازيل","السيليساو"],["Argentina national football team","الأرجنتين","الارجنتين","ارجنتين","التانغو"],["France national football team","فرنسا","الديوك"],["Germany national football team","ألمانيا","المانيا","الماكينات"],["Spain national football team","إسبانيا","اسبانيا","الماتادور"],["Italy national football team","إيطاليا","ايطاليا","الازوري"],["England national football team","إنجلترا","انجلترا","انكلترا"],["Portugal national football team","البرتغال","برتغال"],["Netherlands national football team","هولندا","الطواحين"],["Belgium national football team","بلجيكا"],["Croatia national football team","كرواتيا"],["Morocco national football team","المغرب","مغرب","اسود الاطلس"],["Saudi Arabia national football team","السعودية","سعودية","الاخضر"],["Jordan national football team","الأردن","الاردن","النشامى","اردن"],["Egypt national football team","مصر","الفراعنة"],["Japan national football team","اليابان","يابان","الساموراي"],["South Korea national football team","كوريا","كوريا الجنوبية"],["United States men's national soccer team","أمريكا","امريكا","اميركا","الولايات المتحدة"],["Mexico national football team","المكسيك","مكسيك"],["Uruguay national football team","الأوروغواي","الاوروغواي","اوروغواي","اورغواي"],["Senegal national football team","السنغال","سنغال"],["Qatar national football team","قطر","العنابي"],["Tunisia national football team","تونس","نسور قرطاج"],["Algeria national football team","الجزائر","جزائر","الخضر"],["Iraq national football team","العراق","عراق","اسود الرافدين"],["Cameroon national football team","الكاميرون","كاميرون"],["Nigeria national football team","نيجيريا"],["Australia men's national soccer team","أستراليا","استراليا"],["Switzerland national football team","سويسرا"],["Denmark national football team","الدنمارك","دنمارك"],["Colombia national football team","كولومبيا"],["Ghana national football team","غانا"]]},{"k":"players","n":"لاعبين كرة قدم","t":"wiki","i":[["Lionel Messi","ميسي","ليونيل ميسي","ليو ميسي"],["Cristiano Ronaldo","رونالدو","كريستيانو","كريستيانو رونالدو","كرستيانو"],["Mohamed Salah","صلاح","محمد صلاح","مو صلاح"],["Neymar","نيمار"],["Kylian Mbappé","مبابي","كيليان مبابي","امبابي"],["Erling Haaland","هالاند","هولاند","ارلينغ هالاند"],["Karim Benzema","بنزيما","كريم بنزيما"],["Luka Modrić","مودريتش","مودرتش","لوكا مودريتش"],["Kevin De Bruyne","دي بروين","دي بروينه","كيفن دي بروين"],["Robert Lewandowski","ليفاندوفسكي","ليفاندوسكي","ليفا"],["Vinícius Júnior","فينيسيوس","فيني","فينسيوس"],["Jude Bellingham","بيلينغهام","بلينغهام","بيلنجهام"],["Achraf Hakimi","حكيمي","أشرف حكيمي","اشرف حكيمي"],["Riyad Mahrez","محرز","رياض محرز"],["Sadio Mané","ماني","ساديو ماني"],["Zinedine Zidane","زيدان","زين الدين زيدان","زيزو"],["Ronaldinho","رونالدينيو","رونالدينهو","رونالدينو"],["David Beckham","بيكهام","ديفيد بيكهام"],["Zlatan Ibrahimović","زلاتان","ابراهيموفيتش","إبراهيموفيتش"],["Mohamed Aboutrika","ابو تريكة","أبو تريكة","ابوتريكة"],["Yassine Bounou","بونو","ياسين بونو"],["Harry Kane","هاري كين","كين"],["Lamine Yamal","لامين يامال","يامال","لامين"],["Virgil van Dijk","فان دايك","فان ديك","فيرجيل"],["Manuel Neuer","نوير","مانويل نوير"],["Antoine Griezmann","غريزمان","جريزمان","غريزمن"],["Andrés Iniesta","انييستا","إنييستا","انيستا"],["Sergio Ramos","راموس","سيرجيو راموس"],["Mousa Al-Tamari","موسى التعمري","التعمري","تعمري"],["Gareth Bale","بيل","غاريث بيل","جاريث بيل"],["Thierry Henry","هنري","تييري هنري"],["Kaká","كاكا"]]},{"k":"actors","n":"ممثلين عالميين","t":"wiki","i":[["Tom Cruise","توم كروز"],["Will Smith","ويل سميث"],["Leonardo DiCaprio","ليوناردو دي كابريو","دي كابريو","ليوناردو"],["Brad Pitt","براد بيت"],["Johnny Depp","جوني ديب","جاك سبارو"],["Dwayne Johnson","ذا روك","دواين جونسون","روك","the rock"],["Jackie Chan","جاكي شان","جاكي تشان"],["Keanu Reeves","كيانو ريفز","كيانو ريفيز","جون ويك"],["Angelina Jolie","انجلينا جولي","أنجلينا جولي"],["Scarlett Johansson","سكارليت جوهانسون","سكارلت جوهانسون"],["Morgan Freeman","مورغان فريمان","مورجان فريمان"],["Robert Downey Jr.","روبرت داوني","داوني جونيور","ايرون مان","روبرت داوني جونيور"],["Tom Hanks","توم هانكس"],["Denzel Washington","دنزل واشنطن","دينزل واشنطن"],["Vin Diesel","فين ديزل","فان ديزل"],["Jason Statham","جيسون ستاثام","ستاثام","جيسون ستيثام"],["Arnold Schwarzenegger","أرنولد","ارنولد","شوارزنيغر","ارنولد شوارزنيجر"],["Sylvester Stallone","ستالون","سلفستر ستالون","رامبو","روكي"],["Rowan Atkinson","مستر بين","روان اتكنسون","مستر بن","mr bean"],["Jim Carrey","جيم كاري"],["Adam Sandler","ادم ساندلر","آدم ساندلر"],["Emma Watson","ايما واتسون","إيما واتسون","هيرميون"],["Daniel Radcliffe","دانيال رادكليف","هاري بوتر","رادكليف"],["Rami Malek","رامي مالك"],["Zendaya","زندايا","زنديا"],["Tom Holland","توم هولاند","سبايدرمان","سبايدر مان"],["Chris Hemsworth","كريس هيمسورث","ثور","هيمسوورث"],["Margot Robbie","مارغوت روبي","مارجوت روبي"],["Al Pacino","آل باتشينو","ال باتشينو"],["Nicole Kidman","نيكول كيدمان"],["Ryan Reynolds","رايان رينولدز","ديدبول"],["Mena Massoud","مينا مسعود","علاء الدين"],["Charlie Chaplin","شارلي شابلن","تشارلي تشابلن","شابلن"],["Cillian Murphy","كيليان ميرفي","سيليان مورفي","توماس شيلبي"]]},{"k":"singers","n":"مغنيين عرب","t":"wiki","i":[["Amr Diab","عمرو دياب","عمرو","الهضبة"],["Nancy Ajram","نانسي عجرم","نانسي"],["Elissa (singer)","اليسا","إليسا"],["Haifa Wehbe","هيفاء وهبي","هيفا","هيفا وهبي"],["Kadim Al Sahir","كاظم الساهر","كاظم","القيصر"],["Mohammed Abdu","محمد عبده","فنان العرب"],["Fairuz","فيروز"],["Umm Kulthum","ام كلثوم","أم كلثوم","الست","كوكب الشرق"],["Abdel Halim Hafez","عبد الحليم","عبدالحليم حافظ","عبد الحليم حافظ","العندليب"],["Tamer Hosny","تامر حسني","تامر"],["Mohammed Assaf","محمد عساف","عساف"],["Wael Kfoury","وائل كفوري","وائل كافوري"],["Ragheb Alama","راغب علامة","راغب"],["Assala Nasri","أصالة","اصالة","اصالة نصري"],["Sherine","شيرين","شيرين عبد الوهاب"],["Hussain Al Jassmi","حسين الجسمي","الجسمي"],["Rashed Al-Majed","راشد الماجد","راشد"],["Najwa Karam","نجوى كرم","نجوى"],["Wael Jassar","وائل جسار"],["Saber Rebaï","صابر الرباعي","الرباعي","صابر"],["George Wassouf","جورج وسوف","ابو وديع","وسوف"],["Omar Al-Abdallat","عمر العبداللات","العبداللات","عمر عبداللات"],["Diana Karazon","ديانا كرزون","ديانا"],["Hany Shaker","هاني شاكر"],["Mohamed Hamaki","حماقي","محمد حماقي"],["Ahlam (singer)","احلام","أحلام"],["Majid Al Mohandis","ماجد المهندس","ماجد"],["Latifa (singer)","لطيفة","لطيفه"],["Myriam Fares","ميريام فارس","ميريام"],["Saad Lamjarred","سعد لمجرد","لمجرد"],["Mohamed Mounir","محمد منير","منير","الكينج"],["Melhem Zein","ملحم زين"]]},{"k":"cities","n":"مدن العالم","t":"wiki","i":[["Dubai","دبي"],["Paris","باريس"],["New York City","نيويورك","نيو يورك"],["London","لندن"],["Istanbul","اسطنبول","إسطنبول","استانبول"],["Tokyo","طوكيو"],["Rome","روما"],["Cairo","القاهرة","قاهرة","مصر"],["Venice","البندقية","فينيسيا","فينيس"],["Hong Kong","هونغ كونغ","هونج كونج"],["Singapore","سنغافورة","سنغافوره"],["Rio de Janeiro","ريو","ريو دي جانيرو"],["Los Angeles","لوس انجلوس","لوس أنجلوس","لوس انجليس"],["Las Vegas","لاس فيغاس","لاس فيجاس","فيغاس"],["Barcelona","برشلونة","برشلونه"],["Amsterdam","امستردام","أمستردام"],["Moscow","موسكو"],["Beijing","بكين"],["Mecca","مكة","مكة المكرمة"],["Doha","الدوحة","دوحة"],["Beirut","بيروت"],["Amman","عمان","عمّان"],["Riyadh","الرياض","رياض"],["Shanghai","شانغهاي","شنغهاي"],["Sydney","سيدني"],["San Francisco","سان فرانسيسكو"],["Marrakesh","مراكش"],["Athens","اثينا","أثينا"],["Prague","براغ"],["Vienna","فيينا"],["Kuala Lumpur","كوالالمبور","كوالا لمبور"],["Abu Dhabi","ابوظبي","أبو ظبي","ابو ظبي"],["Seoul","سيول","سول"]]},{"k":"landmarks","n":"معالم مشهورة","t":"wiki","i":[["Eiffel Tower","برج إيفل","ايفل","برج ايفل","إيفل"],["Great Pyramid of Giza","الأهرامات","اهرامات","الاهرام","هرم","الاهرامات"],["Taj Mahal","تاج محل"],["Colosseum","الكولوسيوم","كولوسيوم","الكولوسيم","كولوسيم"],["Statue of Liberty","تمثال الحرية"],["Big Ben","بيغ بن","ساعة بيغ بن","بيج بن","بغ بن"],["Burj Khalifa","برج خليفة","خليفة"],["Great Wall of China","سور الصين","سور الصين العظيم"],["Leaning Tower of Pisa","برج بيزا","بيزا","برج بيزا المائل","برج بيسا"],["Dome of the Rock","قبة الصخرة","قبة الصخره"],["Christ the Redeemer (statue)","تمثال المسيح","المسيح الفادي","تمثال ريو"],["Sydney Opera House","دار أوبرا سيدني","اوبرا سيدني","دار اوبرا سيدني"],["Machu Picchu","ماتشو بيتشو","ماتشو بيكتشو"],["Sagrada Família","ساغرادا فاميليا","ساغرادا","ساجرادا فاميليا"],["Golden Gate Bridge","جسر البوابة الذهبية","البوابة الذهبية","غولدن غيت","جولدن جيت"],["Tower Bridge","جسر البرج","تاور بريدج","جسر لندن"],["Stonehenge","ستونهنج","ستون هنج"],["Mount Rushmore","جبل راشمور","راشمور"],["Hagia Sophia","آيا صوفيا","ايا صوفيا","اياصوفيا"],["Burj Al Arab","برج العرب"],["Saint Basil's Cathedral","كاتدرائية القديس باسيل","الكرملين","القديس باسيل"],["Great Sphinx of Giza","أبو الهول","ابو الهول"],["Arc de Triomphe","قوس النصر"],["Neuschwanstein Castle","قلعة نويشفانشتاين","نويشفانشتاين","قلعة ديزني"],["Brandenburg Gate","بوابة براندنبورغ","براندنبورغ","بوابة براندنبورج"],["Angkor Wat","انغكور وات","أنغكور وات","انكور وات"],["Chichen Itza","تشيتشن إيتزا","تشيتشين ايتزا","شيشن ايتزا"],["Louvre Pyramid","اللوفر","هرم اللوفر","متحف اللوفر"],["Petronas Towers","ابراج بتروناس","بتروناس","البرجين التوأم"],["Sheikh Zayed Grand Mosque","مسجد الشيخ زايد","جامع الشيخ زايد"],["Alhambra","قصر الحمراء","الحمرا","الحمراء"],["Moai","تماثيل جزيرة الفصح","موآي","جزيرة الفصح"]]},{"k":"jordan","n":"الأردن","t":"wiki","i":[["Petra","البتراء","بترا","البترا","الخزنة"],["Wadi Rum","وادي رم","وادي رام"],["Dead Sea","البحر الميت"],["Jerash","جرش","آثار جرش","اثار جرش"],["Roman Theatre (Amman)","المدرج الروماني","المدرج","مدرج روماني"],["Amman Citadel","جبل القلعة","قلعة عمان","القلعة"],["Ajloun Castle","قلعة عجلون","عجلون","قلعة الربض"],["Kerak Castle","قلعة الكرك","الكرك","كرك"],["Montreal (castle)","قلعة الشوبك","الشوبك","شوبك"],["Madaba Map","خارطة مادبا","مادبا","فسيفساء مادبا"],["Mount Nebo","جبل نبو","نبو"],["Gadara","ام قيس","أم قيس"],["Al-Maghtas","المغطس","بيت عنيا","موقع المعمودية"],["Wadi Mujib","وادي الموجب","الموجب"],["Raghadan Flagpole","سارية العلم","السارية","سارية رغدان"],["King Abdullah I Mosque","مسجد الملك عبدالله","المسجد الازرق","مسجد الملك عبد الله"],["Jordan Gate Towers","ابراج بوابة الاردن","بوابة الاردن","الابراج"],["Abdali Project","العبدلي","بوليفارد","البوليفارد","بوليفارد العبدلي"],["Rainbow Street","شارع الرينبو","رينبو","شارع رينبو"],["Qasr Amra","قصير عمرة","قصر عمرة","قصير عمره"],["Qasr al-Azraq","قلعة الازرق","الازرق","قصر الازرق"],["Dana Biosphere Reserve","ضانا","محمية ضانا","دانا"],["Hammamat Ma'in","حمامات ماعين","ماعين"],["Little Petra","البتراء الصغيرة","البيضا","سيق البارد"],["Umm ar-Rasas","ام الرصاص","أم الرصاص"],["King Hussein Bin Talal Mosque","مسجد الملك حسين","مسجد الحسين","مسجد الملك حسين بن طلال"],["Aqaba","العقبة","عقبة"],["Jordan Museum","متحف الاردن","المتحف الاردني"],["Pella, Jordan","طبقة فحل","فحل","بيلا"],["Qasr Kharana","قصر الحرانة","الحرانة","قصر الخرانة"]]},{"k":"nature","n":"عجايب الطبيعة","t":"wiki","i":[["Grand Canyon","جراند كانيون","غراند كانيون","الأخدود العظيم"],["Mount Everest","إيفرست","ايفرست","جبل ايفرست","افرست"],["Victoria Falls","شلالات فيكتوريا","فيكتوريا"],["Niagara Falls","شلالات نياغرا","نياغرا","نياجرا","شلالات نياجرا"],["Aurora","الشفق القطبي","شفق","اورورا","الشفق"],["Great Barrier Reef","الحاجز المرجاني","الحاجز المرجاني العظيم"],["Sahara","الصحراء الكبرى","صحراء","الصحرا","صحرا"],["Amazon rainforest","الأمازون","امازون","غابات الامازون","الامازون"],["Iguazu Falls","شلالات إغواسو","اغوازو","ايغواسو","اغواسو"],["Hạ Long Bay","خليج ها لونغ","ها لونغ","هالونغ"],["Mount Fuji","جبل فوجي","فوجي"],["Mount Kilimanjaro","كليمنجارو","كلمنجارو","كيليمانجارو"],["Matterhorn","ماترهورن","جبل ماترهورن"],["Uluru","أولورو","اولورو","صخرة ايرز"],["Pamukkale","باموكالي","باموكاله"],["Cappadocia","كابادوكيا","كبادوكيا"],["Antelope Canyon","انتيلوب كانيون","وادي الظبي","انتلوب"],["Salar de Uyuni","سالار دي اويوني","اويوني","بحيرة الملح","صحراء الملح"],["Giant's Causeway","جسر العملاق","جاينتس كوزواي"],["Angel Falls","شلالات انجل","شلالات الملاك","انجل"],["Mount Etna","بركان اتنا","اتنا","بركان","ايتنا"],["Perito Moreno Glacier","نهر جليدي","بيريتو مورينو","جليد","جبل جليد"],["Old Faithful","اولد فيثفول","نافورة حارة","ينبوع حار","جيزر","نبع حار"],["Maldives","المالديف","جزر المالديف","مالديف"],["Table Mountain","جبل الطاولة","تيبل ماونتن"],["Zhangjiajie National Forest Park","جبال افاتار","تشانغجياجيه","افاتار"],["Plitvice Lakes National Park","بحيرات بليتفيتش","بليتفيتش"],["Moraine Lake","بحيرة مورين","مورين"]]},{"k":"levant","n":"أكلاتنا","t":"wiki","i":[["Mansaf","منسف"],["Maqluba","مقلوبة"],["Musakhan","مسخن","مسخّن"],["Falafel","فلافل","طعمية"],["Hummus","حمص","حمّص"],["Shawarma","شاورما","شاورمه"],["Tabbouleh","تبولة","تبوله"],["Fattoush","فتوش"],["Kibbeh","كبة","كبه","كبب"],["Mujaddara","مجدرة","مجدره"],["Ful medames","فول","فول مدمس","فول مدمّس"],["Baba ghanoush","بابا غنوج","متبل","متبّل","بابا غنوش"],["Shakshouka","شكشوكة","شكشوكه"],["Manakish","مناقيش","منقوشة","منقوشه","زعتر","مناقيش زعتر"],["Kofta","كفتة","كفته","كفتا"],["Fatteh","فتة","فته","فتة حمص"],["Labneh","لبنة","لبنه"],["Mulukhiyah","ملوخية","ملوخيه"],["Shish taouk","شيش طاووق","شيش","شيش طاوق"],["Freekeh","فريكة","فريكه"],["Sfiha","صفيحة","صفيحه","صفايح"],["Kabsa","كبسة","كبسه"],["Mandi (food)","مندي"],["Dolma","ورق عنب","ورق دوالي","يالنجي","دوالي"],["Mahshi","محشي","كوسا محشي"],["Galayet bandora","قلاية بندورة","قلاية","قلاية بندوره"],["Mutabbaq","مطبق","مطبّق"]]},{"k":"sweets","n":"حلويات","t":"wiki","i":[["Knafeh","كنافة","كنافه","كنافة نابلسية"],["Baklava","بقلاوة","بقلاوه"],["Qatayef","قطايف"],["Maamoul","معمول"],["Basbousa","هريسة","بسبوسة","نمورة","هريسه"],["Halva","حلاوة","حلاوه","حلاوة طحينية"],["Luqaimat","عوامة","لقيمات","عوامات","زلابية"],["Muhallebi","مهلبية","مهلبيه"],["Umm Ali","ام علي","أم علي"],["Ice cream","بوظة","بوظه","ايس كريم","آيس كريم"],["Doughnut","دونات","دونتس","دونت"],["Cupcake","كب كيك","كاب كيك"],["Cheesecake","تشيز كيك","تشيزكيك"],["Chocolate","شوكولاتة","شوكلاتة","شوكولا","شوكلاته"],["Waffle","وافل","وافلز"],["Pancake","بان كيك","بانكيك"],["Macaron","ماكرون","ماكارون"],["Tiramisu","تيراميسو"],["Chocolate brownie","براوني","براونيز"],["Churro","تشوروز","تشوروس","تشورو"],["Lollipop","مصاصة","مصاصه","لولي بوب"],["Cotton candy","غزل البنات","شعر البنات","غزل بنات"],["Ghraybeh","غريبة","غريبه"],["Barazek","برازق","برازيق"],["Turkish delight","راحة","راحة الحلقوم","ملبن","راحه"],["Birthday cake","كيكة","كيك","قالب كيك","كيكة عيد ميلاد","تورتة"],["Crème caramel","كريم كراميل","كريم كرامل","كراميل"]]},{"k":"world","n":"أكل من العالم","t":"wiki","i":[["Pizza","بيتزا","بيتسا"],["Hamburger","برغر","همبرغر","برجر","همبرجر","burger"],["Sushi","سوشي"],["Spaghetti","سباغيتي","سباجيتي","معكرونة","مكرونة","باستا","معكرونه"],["Taco","تاكو","تاكوز"],["French fries","بطاطا","بطاطا مقلية","فرنش فرايز","فرايز","بطاطس","شيبس"],["Hot dog","هوت دوغ","هوت دوج","هوتدوج"],["Croissant","كرواسون","كرواسان","كروسان"],["Fried chicken","دجاج مقلي","بروستد","كنتاكي","جاج مقلي"],["Burrito","بوريتو"],["Ramen","رامن","رامين","نودلز"],["Paella","باييلا","بايلا"],["Lasagna","لازانيا"],["Omelette","عجة","اومليت","أومليت","بيض","عجه"],["Fried rice","رز مقلي","أرز مقلي","ارز مقلي"],["Steak","ستيك","ستيك لحمة","ستيك لحم"],["Popcorn","فشار","بوب كورن","بوشار"],["Nachos","ناتشوز","ناتشو"],["Fish and chips","فيش اند تشيبس","سمك وبطاطا","سمك وبطاطس"],["Caesar salad","سلطة سيزر","سيزر","سلطة سيزار"],["Pretzel","بريتزل"],["Curry","كاري","كري"],["Biryani","برياني","بريانى"],["Bagel","بيغل","بيجل","كعك"],["Dumpling","دمبلنغ","دامبلنج"],["Doner kebab","دونر","دونر كباب","كباب"],["Pad thai","باد تاي","بادتاي"],["Fondue","فوندو","فوندي"]]},{"k":"drinks","n":"مشروبات","t":"wiki","i":[["Arabic coffee","قهوة عربية","قهوة سادة","سادة","قهوة"],["Turkish coffee","قهوة تركية","قهوة","قهوة تركي"],["Espresso","اسبرسو","إسبريسو","اكسبريسو"],["Cappuccino","كابتشينو","كابوتشينو"],["Tea","شاي","شاي احمر"],["Maghrebi mint tea","شاي بالنعنع","شاي نعنع","شاي مغربي"],["Salep","سحلب"],["Jallab","جلاب","جلّاب"],["Hibiscus tea","كركديه","كركدية"],["Ayran","لبن عيران","عيران","شنينة","شنينه","لبن"],["Lemonade","ليموناضة","ليمون ونعنع","عصير ليمون","ليمونادا","ليمونادة"],["Orange juice","عصير برتقال","برتقال","عصير"],["Milkshake","ميلك شيك","ميلكشيك"],["Smoothie","سموذي","سموثي"],["Hot chocolate","هوت شوكليت","شوكولاتة ساخنة","كاكاو","هوت شوكلت"],["Iced coffee","ايس كوفي","قهوة باردة","آيس كوفي","ايسد كوفي"],["Bubble tea","بابل تي","بوبا","شاي الفقاعات"],["Matcha","ماتشا"],["Soft drink","مشروب غازي","كولا","بيبسي","غازية","ببسي","غازي"],["Bottled water","مي","ماء","مية","مياه","ميه"],["Milk","حليب"],["Sugarcane juice","عصير قصب","قصب"],["Masala chai","شاي كرك","كرك","شاي حليب"],["Carrot juice","عصير جزر"],["Pomegranate juice","عصير رمان"],["Coconut water","ماء جوز الهند","جوز هند","مي جوز الهند"]]},{"k":"spices","n":"بهارات","t":"wiki","i":[["Za'atar","زعتر"],["Sumac","سماق","سمّاق"],["Cumin","كمون","كمّون"],["Cinnamon","قرفة","قرفه"],["Turmeric","كركم"],["Cardamom","هيل","حبهان","هال"],["Black pepper","فلفل اسود","بهار اسود","فلفل أسود"],["Paprika","بابريكا","فلفل احمر"],["Clove","قرنفل","زر قرنفل"],["Saffron","زعفران"],["Nutmeg","جوزة الطيب","جوز الطيب"],["Anise","يانسون","ينسون"],["Fennel","شومر","شمر","حبة حلوة"],["Nigella sativa","حبة البركة","حبة سودا","قزحة","حبة سوداء"],["Sesame","سمسم"],["Bay leaf","ورق غار","غار","ورق الغار"],["Mentha","نعنع","نعناع","mint"],["Parsley","بقدونس"],["Coriander","كزبرة","كزبره"],["Ginger","زنجبيل"],["Rosemary","روزماري","اكليل الجبل","حصا البان"],["Chili pepper","شطة","فلفل حار","شطه"],["Salvia officinalis","ميرمية","مرمية","ميرامية","ميرميه"],["Illicium verum","ينسون نجمي","يانسون نجمي","بادية","ينسون نجمة","star anise"],["Vanilla","فانيلا","فانيليا"],["Basil","ريحان","حبق"],["Matricaria chamomilla","بابونج"],["Prunus mahaleb","محلب"],["Mastic (plant resin)","مستكة","مسكة","مستكا"]]},{"k":"fruits","n":"فواكه وخضار","t":"wiki","i":[["Apple","تفاح","تفاحة","تفاحه"],["Banana","موز","موزة","موزه"],["Orange (fruit)","برتقال","برتقالة","برتقان","بردقان"],["Watermelon","بطيخ","بطيخة","جبس","بطيخه"],["Strawberry","فراولة","فراولي","فريز","فراوله"],["Grape","عنب"],["Mango","مانجا","مانجو","منجا"],["Pineapple","أناناس","اناناس"],["Lemon","ليمون","ليمونة","حامض","ليمونه"],["Pomegranate","رمان","رمانة","رمانه"],["Common fig","تين","تينة","تينه"],["Peach","دراق","خوخ","دراقن","دراقه"],["Cherry","كرز"],["Kiwifruit","كيوي","كيوى"],["Avocado","أفوكادو","افوكادو"],["Coconut","جوز الهند","جوز هند"],["Tomato","بندورة","طماطم","بندوره","بنادورة"],["Cucumber","خيار","خيارة","خياره"],["Potato","بطاطا","بطاطس"],["Carrot","جزر","جزرة","جزره"],["Onion","بصل","بصلة","بصله"],["Garlic","ثوم","ثومة","توم"],["Eggplant","باذنجان","بتنجان","بادنجان"],["Zucchini","كوسا","كوسى"],["Bell pepper","فلفل","فليفلة","فلفل حلو","فليفله"],["Cabbage","ملفوف","كرنب"],["Cauliflower","زهرة","قرنبيط","زهره"],["Maize","ذرة","ذره","عرنوس","عرانيس"],["Broccoli","بروكلي","بروكلى"],["Olive","زيتون","زيتونة","زيتونه"],["Apricot","مشمش","مشمشة"],["Pumpkin","يقطين","قرع"]]},{"k":"animals","n":"حيوانات","t":"wiki","i":[["Cat","قطة","قط","بسة","بس","قطوة","بسه","قطه"],["Dog","كلب"],["Lion","أسد","اسد"],["Tiger","نمر"],["Elephant","فيل"],["Giraffe","زرافة","زرافه"],["Zebra","حمار وحشي","زيبرا"],["Dromedary","جمل","ناقة","بعير","ناقه","camel"],["Horse","حصان","فرس"],["Donkey","حمار"],["Cattle","بقرة","بقر","ثور","بقره","cow"],["Sheep","خروف","غنم","غنمة","نعجة","خاروف"],["Goat","ماعز","عنزة","معزة","ماعزة","عنزه","سخل"],["Chicken","دجاجة","جاجة","دجاج","جاج","جاجه"],["Rabbit","أرنب","ارنب"],["Chimpanzee","شمبانزي","قرد","سعدان"],["Gorilla","غوريلا","قرد"],["Brown bear","دب","دبة","bear"],["Wolf","ذئب","ديب","ذيب"],["Red fox","ثعلب","حصيني","fox"],["Kangaroo","كنغر","كنغارو","كانجارو"],["Giant panda","باندا","دب الباندا","panda"],["Hippopotamus","فرس النهر","فرس نهر","هيبو"],["Rhinoceros","وحيد القرن","خرتيت"],["Crocodile","تمساح"],["Turtle","سلحفاة","سلحفة","زلحفة","سلحفا","زلحفه"],["Owl","بومة","بوم","بومه"],["Golden eagle","نسر","عقاب","eagle","صقر"],["Indian peafowl","طاووس","طاؤوس","طاوس","peacock"],["Emperor penguin","بطريق","penguin"],["Red squirrel","سنجاب","squirrel"],["Red deer","غزال","غزالة","أيل","ايل","deer"],["House mouse","فأر","فار","جرذ","mouse"],["Common frog","ضفدع","ضفدعة","frog"],["Western honey bee","نحلة","نحل","bee"],["Monarch butterfly","فراشة","فراشه","butterfly"],["Common ostrich","نعامة","نعامه","ostrich"],["Hedgehog","قنفذ","قنفد"]]},{"k":"sea","n":"كائنات البحر","t":"wiki","i":[["Common bottlenose dolphin","دلفين","دولفين","dolphin"],["Great white shark","قرش","سمكة قرش","shark"],["Humpback whale","حوت","whale"],["Common octopus","أخطبوط","اخطبوط","octopus"],["Jellyfish","قنديل البحر","قنديل","ميدوسا","قنديل بحر"],["Crab","سلطعون","سرطان","كابوريا","سرطان البحر"],["Lobster","لوبستر","جراد البحر","استاكوزا"],["Shrimp","قريدس","جمبري","روبيان","قريديس"],["Starfish","نجمة البحر","نجم البحر","نجمة بحر"],["Seahorse","حصان البحر","فرس البحر","حصان بحر"],["Green sea turtle","سلحفاة بحرية","سلحفاة","سلحفة","سلحفاة البحر","زلحفة"],["Harbor seal","فقمة","عجل البحر","seal"],["Walrus","فظ","والرس","فقمة الفظ"],["Ocellaris clownfish","سمكة المهرج","نيمو","سمكة نيمو","clownfish"],["Squid","حبار","سبيدج","كاليماري","حبّار"],["Stingray","لخمة","راي","سمكة راي","الرقيطة"],["Coral reef","مرجان","شعاب مرجانية","مرجانة","coral"],["Sea urchin","قنفذ البحر","قنفد البحر","قنفذ بحر"],["Tetraodontidae","سمكة منتفخة","سمكة البالون","بالون","سمكة النفاخ","pufferfish"],["Swordfish","سمكة أبو سيف","ابو سيف","سمكة السيف","سمكة ابو سيف"],["Orca","حوت قاتل","اوركا","الحوت القاتل"],["Oyster","محار","اويستر","محارة"],["Atlantic salmon","سلمون","سالمون","salmon"],["California sea lion","أسد البحر","اسد البحر","sea lion"],["Narwhal","حريش","نروال","كركدن البحر","ناروال"],["Moray eel","موراي","ثعبان البحر","انقليس","ثعبان بحر"]]},{"k":"cars","n":"سيارات","t":"wiki","i":[["Toyota Land Cruiser","تويوتا","لاندكروزر","لاند كروزر"],["Toyota Corolla","كورولا","تويوتا"],["Toyota Camry","كامري","تويوتا"],["Toyota Prius","بريوس","تويوتا"],["Hyundai Elantra","النترا","هيونداي","افانتي","أفانتي","هونداي"],["Hyundai Sonata","سوناتا","هيونداي","هونداي"],["Kia Sportage","سبورتاج","كيا"],["Mercedes-Benz G-Class","جي كلاس","مرسيدس","جيب مرسيدس","g class"],["Mercedes-Benz S-Class","مرسيدس","اس كلاس","s class"],["BMW X5","بي ام","بي ام دبليو","BMW","اكس 5"],["Ford Mustang","موستانج","موستنج","فورد","موستانغ"],["Chevrolet Camaro","كمارو","كامارو","شيفروليه","شفروليه"],["Porsche 911","بورش","بورشه","911"],["Volkswagen Beetle","خنفسة","فولكس","فوكس","بيتل","فولكس فاجن"],["Volkswagen Golf","جولف","غولف","فولكس"],["Tesla Model 3","تسلا","تيسلا","موديل 3"],["Nissan Patrol","باترول","نيسان","بترول"],["Jeep Wrangler","جيب","رانجلر","رانغلر"],["Mini Hatch","ميني","ميني كوبر","mini cooper"],["Hummer H2","همر","هامر"],["Rolls-Royce Phantom","رولز رويس","رولز","فانتوم"],["Bugatti Chiron","بوجاتي","بوغاتي","شيرون"],["Range Rover","رنج","رينج روفر","رنج روفر","لاند روفر"],["Toyota Hilux","هايلوكس","بكم","بكب","تويوتا"],["Honda Civic","سيفيك","هوندا"],["Kia Picanto","بيكانتو","كيا","مورنينغ"],["Audi R8","اودي","أودي","ار 8"],["Lamborghini Urus","لامبورغيني","لمبرجيني","اوروس","لامبرجيني"],["Ferrari 488","فيراري","فراري","فيراري 488"],["Suzuki Jimny","جيمني","سوزوكي","سوزوكي جيمني"],["GMC Yukon","يوكن","جمس","جي ام سي"],["Fiat 500","فيات","فيات 500"],["Nissan GT-R","جي تي ار","GTR","نيسان"],["Mitsubishi Lancer","لانسر","ميتسوبيشي","متسوبيشي"]]},{"k":"transport","n":"مواصلات","t":"wiki","i":[["Car","سيارة","سياره","كار","سيارات"],["Bus","باص","حافلة","باصات"],["Train","قطار","قطر","ترين"],["Airplane","طيارة","طائرة","طياره"],["Helicopter","هليكوبتر","طائرة مروحية","هيلوكوبتر","مروحية","هليكبتر"],["Bicycle","بسكليت","بسكليتة","دراجة","عجل","بسكليته","بيسكليت"],["Motorcycle","موتور","موتوسيكل","دراجة نارية","موتر","موتورسيكل"],["Cruise ship","سفينة","باخرة","سفينة سياحية","سفينه","ship"],["Sailboat","مركب","قارب شراعي","شراعي","قارب"],["Submarine","غواصة","غواصه"],["Truck","شاحنة","تريلا","قلاب","ترك","شاحنه"],["Tractor","تراكتور","جرار","تركتور","تراكتر"],["Ambulance","إسعاف","اسعاف","سيارة اسعاف"],["Fire engine","سيارة إطفاء","اطفاء","اطفائية","سيارة اطفاء","fire truck"],["Taxicab","تاكسي","سيارة اجرة","تكسي","taxi"],["Hot air balloon","منطاد","بالون هوائي","منطاد هوائي"],["Rocket","صاروخ"],["Kick scooter","سكوتر","سكوت","scooter"],["Skateboard","سكيت بورد","سكيت","لوح تزلج","سكيتبورد"],["Tram","ترام","ترامواي"],["Excavator","حفار","جرافة","باكر","بلدوزر","حفارة"],["Forklift","رافعة شوكية","فوركلفت","ونش","رافعة"],["Gondola lift","تلفريك","تيليفريك"],["Space Shuttle","مكوك فضائي","مكوك الفضاء","مكوك"],["Personal watercraft","جت سكي","دباب بحري","جيت سكي","jet ski"],["Carriage","عربة","عربية","حنطور","عربة خيل"],["Limousine","ليموزين"],["All-terrain vehicle","دباب","بيتش باجي","ATV","دبّاب"]]},{"k":"brands","n":"ماركات من صورة المنتج","t":"wiki","i":[["IPhone","ايفون","آيفون","ابل","apple"],["AirPods","ايربودز","ايربود","سماعات ابل"],["PlayStation 5","بلايستيشن","بلاي ستيشن","بلي","سوني","ps5","بلايستيشن 5"],["Nintendo Switch","نينتندو سويتش","سويتش","نينتيندو","نينتندو"],["Xbox Series X and Series S","اكس بوكس","إكس بوكس","xbox"],["Coca-Cola","كوكاكولا","كولا","كوكا كولا","كوك"],["Pepsi","بيبسي","ببسي"],["Nutella","نوتيلا","نوتلا"],["Pringles","برينجلز","برنجلز","برينغلز"],["Red Bull","ريد بول","ردبول"],["Lego","ليغو","ليجو"],["Kinder Surprise","كندر","كيندر","بيضة كندر","كندر جوي"],["Kit Kat","كيت كات","كتكات"],["Toblerone","توبليرون","توبلرون"],["Oreo","اوريو","أوريو"],["Ferrero Rocher","فيريرو","فيريرو روشيه","روشيه"],["Snickers","سنيكرز","سنكرز"],["M&M's","ام اند امز","ام اند ام","ام ان امز","ميم"],["Doritos","دوريتوس","دوريتس"],["Cheetos","شيتوس","تشيتوس"],["Barbie","باربي"],["Crocs","كروكس"],["Chuck Taylor All-Stars","كونفرس","كونفيرس","اول ستار","converse"],["Ray-Ban","ريبان","راي بان"],["Rolex","رولكس"],["Heinz Tomato Ketchup","هاينز","كاتشب","كتشب","كاتشاب"],["Nescafé","نسكافيه","نسكافه","نسكافي"],["Tic Tac","تيك تاك","تك تاك"],["Lay's","ليز","ليس","ليز شيبس"],["Chupa Chups","تشوبا تشوبس","شوبا شوبس","تشوبا"],["Indomie","اندومي","إندومي"],["Galaxy (chocolate)","جالكسي","غالكسي","جلاكسي"],["MacBook","ماك بوك","ماكبوك","ماك"],["Apple Watch","ابل واتش","ساعة ابل"],["Post-it Note","ستيكي نوت","بوست ات","اوراق لاصقة","ستكي"],["Play-Doh","صلصال","بلاي دو","معجون","بلاي دوه"],["Tabasco sauce","تاباسكو","شطة تاباسكو"]]},{"k":"home","n":"أغراض البيت","t":"wiki","i":[["Chair","كرسي","كرسى"],["Bed","تخت","سرير"],["Couch","كنباية","كنب","كنبة","صوفا","كنبايه"],["Refrigerator","ثلاجة","براد","تلاجة","ثلاجه"],["Washing machine","غسالة","غساله"],["Microwave oven","مايكرويف","ميكروويف","مايكروويف"],["Kettle","غلاية","كتل","ابريق كهرباء","كاتل","غلايه"],["Toaster","توستر","محمصة","محمصه"],["Blender","خلاط","خلّاط"],["Vacuum cleaner","مكنسة كهربائية","مكنسة","فاكيوم","مكنسه"],["Clothes iron","مكوى","مكواة","مكوة","مكوايه"],["Television set","تلفزيون","تلفاز","شاشة","tv"],["Remote control","ريموت","ريموت كنترول","جهاز تحكم","ريموت كونترول"],["Umbrella","شمسية","مظلة","شمسيه"],["Scissors","مقص","مقصّ"],["Toothbrush","فرشاية اسنان","فرشاة اسنان","فرشاية","فرشاة"],["Comb","مشط"],["Hair dryer","سشوار","استشوار","مجفف شعر","سيشوار"],["Alarm clock","منبه","ساعة منبه","ساعة","منبّه"],["Teapot","ابريق شاي","إبريق","براد شاي","ابريق","براد"],["Mug","كاسة","كوب","مج","ماج","كاسه"],["Fork","شوكة","شوكه"],["Spoon","معلقة","ملعقة","معلأة","معلقه"],["Kitchen knife","سكينة","سكين","سكينه"],["Frying pan","مقلاية","طاوة","مقلى","مقلايه"],["Broom","مكنسة","مكنسة قش","مكنسه"],["Pillow","مخدة","وسادة","مخده"],["Key (lock)","مفتاح","key"],["Incandescent light bulb","لمبة","لمبه","مصباح","ضو"],["Ceiling fan","مروحة","مروحة سقف","مروحه"],["Dallah (coffee pot)","دلة","دله","دلة قهوة","دلّة"],["Hookah","أرجيلة","ارجيلة","شيشة","نرجيلة","ارجيله"],["Pressure cooker","طنجرة ضغط","طنجرة","قدر ضغط"],["Ironing board","طاولة كوي","لوح كوي"]]},{"k":"old","n":"أغراض من زمان","t":"wiki","i":[["Rotary dial","تلفون قرص","تلفون ابو قرص","ابو قرص","قرص"],["Cassette tape","كاسيت","شريط","شريط كاسيت"],["Primus stove","بابور","بابور كاز","بريموس"],["Kerosene lamp","لوكس","فانوس","قنديل","لمبة كاز","فانوس كاز"],["VHS","فيديو","شريط فيديو","VHS"],["Floppy disk","فلوبي","ديسك","فلوبي ديسك","قرص مرن"],["Walkman","ووكمان","وكمان"],["Atari 2600","اتاري","أتاري"],["Game Boy","جيم بوي","قيم بوي","game boy"],["Nokia 3310","نوكيا","نوكيا 3310"],["Nokia 1100","ابو كشاف","نوكيا ابو كشاف","نوكيا","نوكيا 1100"],["Pager","بيجر","بليب","بيبر"],["Typewriter","آلة كاتبة","الة كاتبة","طابعة","الة طابعة"],["Instant camera","بولارويد","كاميرا فورية","كاميرا بولارويد"],["Phonograph","غرامافون","فونوغراف","جرامافون","جرامفون"],["Phonograph record","اسطوانة","اسطوانات","فينيل","اسطوانة موسيقى"],["Transistor radio","راديو","ترانزستور","مذياع","راديو قديم"],["Payphone","تلفون عمومي","هاتف عمومي","كابينة","كبينة تلفون"],["Sewing machine","ماكنة خياطة","ماكينة خياطة","مكنة خياطة","ماكنة"],["Tamagotchi","تاماغوتشي","تماغوتشي"],["Rubik's Cube","مكعب روبيك","روبيك","مكعب"],["Yo-yo","يويو","يو يو"],["Marble (toy)","قلول","كلول","بنانير","دواحل","قلّول"],["Nintendo Entertainment System","نينتندو","اتاري","نينتيندو","سيجا"],["Sega Genesis","سيجا","سيقا","sega","ميجا درايف"],["Abacus","عداد","معداد","عداد خرز"],["Hourglass","ساعة رملية"],["Kerosene heater","صوبة","صوبة كاز","علاء الدين","صوبة علاء الدين","صوبه"],["Mortar and pestle","جرن","هاون","مدقة","جرن ومدقة"],["Boombox","مسجل","راديو مسجل","ستيريو","مسجّل"],["Videocassette recorder","جهاز فيديو","فيديو","في سي ار"]]},{"k":"tools","n":"أدوات ومعدات","t":"wiki","i":[["Hammer","شاكوش","مطرقة","شاكوشة"],["Screwdriver","مفك","مفكة","مفك براغي"],["Wrench","مفتاح انجليزي","مفتاح ربط","مفتاح"],["Pliers","زرادية","كماشة","بنسة","زراديه"],["Hand saw","منشار"],["Drill","دريل","مثقب","شنيور"],["Tape measure","متر","متر قياس","شريط قياس"],["Spirit level","ميزان ماء","ميزان","ميزان مي"],["Shovel","كريك","مجرفة","رفش","طورية"],["Wheelbarrow","عربانة","عربية","عربة يد","عرباية"],["Ladder","سلم","سلّم"],["Axe","فاس","فأس","بلطة"],["Paint roller","رول","رول دهان","رولة"],["Paintbrush","فرشاية دهان","فرشاة","فرشاية","فرشاة دهان"],["Nail (fastener)","مسمار","مسامير"],["Screw","برغي","براغي","برغيه"],["Padlock","قفل","كالون"],["Flashlight","كشاف","بيل","ضو","بطارية","كشّاف"],["Toolbox","صندوق عدة","عدة","شنطة عدة"],["Angle grinder","صاروخ","صاروخ قص","جلخ","ديسك","صاروخ جلخ"],["Chainsaw","منشار كهربائي","منشار جنزير"],["Soldering iron","كاوية","كاوية لحام","مكوى لحام"],["Hard hat","خوذة","خوذه","طاسة","خوذة عمال"],["Duct tape","لزق","شريط لاصق","دكت تيب","سيلوتيب","لزقة"],["Crowbar","عتلة","مخل","عتله"],["Trowel","مسطرين","مالج"],["Sandpaper","ورق زجاج","ورق صنفرة","صنفرة"],["Vise","ملزمة","منجلة","ملزمه"],["Jack (device)","جك","رافعة سيارة","جاك","جك سيارة"],["Hose","بربيش","خرطوم","نبريش","بربيج"],["Pickaxe","قزمة","فاس","معول","قزمه"]]},{"k":"sports","n":"رياضات","t":"wiki","i":[["Association football","كرة القدم","كورة","فطبول","كرة قدم","كورة قدم","football"],["Basketball","كرة السلة","سلة","باسكيت","كرة سلة","باسكت"],["Tennis","تنس","تنس ارضي","تنس أرضي"],["Volleyball","كرة الطائرة","طائرة","فولي","فوليبول","كرة طائرة","فولي بول"],["Swimming","سباحة","سباحه"],["Boxing","ملاكمة","بوكس","ملاكمه","بوكسنغ"],["Table tennis","تنس طاولة","بينغ بونغ","بنج بونج","بينج بونج","تنس طاوله"],["Golf","جولف","غولف","قولف"],["Road bicycle racing","سباق دراجات","دراجات","ركوب الدراجات","سباق الدراجات"],["Alpine skiing","تزلج","تزلج على الثلج","سكي","تزحلق"],["Surfing","ركوب الأمواج","تزلج على الامواج","سيرف","ركوب الامواج"],["Karate","كاراتيه","كراتيه"],["Taekwondo","تايكوندو","تايكواندو"],["Judo","جودو"],["Freestyle wrestling","مصارعة","مصارعه","مصارعة حرة","wrestling"],["Fencing","مبارزة","مبارزة بالسيف","شيش","سيف","مبارزه"],["Archery","رماية","رماية بالقوس","قوس وسهم","رمايه","قوس"],["Baseball","بيسبول"],["Rugby union","رجبي","رغبي","ركبي","رقبي","rugby"],["Ice hockey","هوكي","هوكي الجليد","هوكي جليد","hockey"],["Artistic gymnastics","جمباز","جمبازي","gymnastics"],["Olympic weightlifting","رفع اثقال","رفع الأثقال","حديد","رفع الاثقال","weightlifting"],["Horse racing","سباق خيل","سباق الخيل","فروسية","خيل"],["Formula One","فورمولا","فورمولا ون","فورمولا 1","سباق سيارات","formula 1","f1"],["Ten-pin bowling","بولينغ","بولنج","بولينج","bowling"],["Cue sports","بلياردو","سنوكر","بليارد","snooker","billiards"],["Darts","سهام","دارتس","رمي السهام","دارت"],["Chess","شطرنج"],["Badminton","ريشة","ريشة طائرة","بادمنتون","بادمينتون"],["Handball","كرة اليد","هاندبول","كرة يد","هاند بول"]]},{"k":"music","n":"آلات موسيقية","t":"wiki","i":[["Oud","عود"],["Guitar","جيتار","قيتار","غيتار","كيتار","جيتارة"],["Piano","بيانو"],["Violin","كمان","كمنجة","كمنجه","فيولين"],["Drum kit","درامز","طبل","طبول","درمز","drums"],["Goblet drum","دربكة","طبلة","دربكه","درابكة","طبله"],["Western concert flute","فلوت","flute"],["Ney","ناي","شبابة"],["Qanun (instrument)","قانون","كانون"],["Saxophone","ساكسفون","ساكسوفون","ساكس"],["Trumpet","ترومبيت","بوق","ترمبيت","بوري"],["Accordion","أكورديون","اكورديون","كوردون"],["Harp","هارب","قيثارة","قيثاره"],["Cello","تشيلو","شيلو","تشلو"],["Harmonica","هارمونيكا","مزمار فم"],["Xylophone","إكسيليفون","زيلوفون","اكسيليفون","زايلفون","اكسلفون"],["Tambourine","دف","رق","تمبورين","دفّ"],["Bagpipes","قربة","مزمار القربة","قربه","bagpipe","مزمار"],["Electric guitar","جيتار كهربائي","غيتار كهربائي","إلكتريك","جيتار الكتريك"],["Electronic keyboard","اورغ","أورغ","كيبورد","اورج","اورق"],["Banjo","بانجو"],["Trombone","ترومبون","ترمبون"],["Clarinet","كلارينيت","كلارنيت","كلارينت"],["Ukulele","يوكوليلي","يوكليلي","يوكوليلى"],["Mijwiz","مجوز","ميجوز"],["Rebab","ربابة","رباب","ربابه"],["Tabla","طبلة هندية","تابلا","طبله هنديه"],["Triangle (musical instrument)","مثلث","ترايانغل","ترايانجل","triangle"],["Maracas","ماركاس","ماراكاس","خشخيشة","خشخاشة"],["Double bass","كونترباص","باص","دبل باص","كونتراباص"]]},{"k":"jobs","n":"مهن","t":"wiki","i":[["Firefighter","اطفائي","إطفائي","رجل اطفاء","اطفائية"],["Physician","دكتور","طبيب","دكتورة","طبيبة"],["Chef","شيف","طباخ","طباخة"],["Police officer","شرطي","شرطة","بوليس","شرطية"],["Aircraft pilot","طيار","كابتن طيار","كابتن"],["Astronaut","رائد فضاء","رائد الفضاء","استرونوت"],["Teacher","معلم","استاذ","مدرس","معلمة","استاذة","مدرسة"],["Nursing","ممرض","ممرضة","نيرس","تمريض"],["Farmer","مزارع","فلاح","مزارعة","فلاحة"],["Barber","حلاق","حلّاق"],["Carpenter","نجار","نجّار"],["Plumber","سباك","مواسرجي","موسرجي","سبّاك"],["Electrician","كهربائي","كهربجي"],["Baker","خباز","فران","فرّان","خبّاز"],["Butcher","لحام","جزار","لحّام","قصاب"],["Mechanic","ميكانيكي","ميكانيك"],["Dentist","دكتور اسنان","طبيب اسنان","طبيبة اسنان"],["Photographer","مصور","مصوّر","مصورة"],["House painter and decorator","دهان","دهّين","نقاش","دهين","دهّان"],["Fisher","صياد","صياد سمك","صيّاد"],["Tailor","خياط","خيّاط","خياطة"],["Lifeguard","منقذ","منقذ سباحة"],["Soldier","جندي","عسكري","جيش"],["Judge","قاضي","قاض"],["Waiting staff","جرسون","ويتر","نادل","كرسون"],["Construction worker","عامل بناء","عامل","بنّاء","معمرجي","طوبرجي"],["Mail carrier","ساعي البريد","بوسطجي","موزع بريد","بوسطه"],["Veterinarian","بيطري","دكتور بيطري","طبيب بيطري"],["Surgeon","جراح","دكتور جراح","جرّاح"],["Scientist","عالم","عالمة","باحث"]]},{"k":"makeup","n":"مكياج","t":"wiki","i":[["Lipstick","احمر شفايف","روج","أحمر شفاه","حمرة","احمر شفاه"],["Mascara","ماسكارا","مسكرة","مسكارا"],["Eyeliner","ايلاينر","كحل","اي لاينر"],["Kohl (cosmetics)","كحل","مكحلة","كحلة"],["Eye shadow","ظل عيون","آيشادو","اي شادو","ظلال","ايشادو"],["Nail polish","مناكير","طلاء اظافر","منكير"],["Foundation (cosmetics)","فاونديشن","كريم اساس","فاونديشين"],["Rouge (cosmetics)","بلشر","احمر خدود","بلاشر"],["Face powder","بودرة","باودر","بودره"],["Concealer","كونسيلر","خافي عيوب","كونسلر"],["Lip gloss","لب جلوس","ملمع شفايف","قلوس","غلوس","لب غلوس"],["False eyelashes","رموش","رموش صناعية","رموش تركيب"],["Eyelash curler","مكبس رموش","كيرلر رموش","ملقط رموش","كيرلر"],["Cosmetic brush","فرشاية مكياج","فرشاة مكياج","فرش","فرشاية"],["Tweezers","ملقط","ملقاط"],["Nail file","مبرد اظافر","مبرد","برادة"],["Perfume","عطر","برفان","ريحة","برفيوم"],["Henna","حنة","حنا","حناء","حنّة"],["Sunscreen","واقي شمس","صن بلوك","كريم شمس","صن سكرين"],["Hair iron","ستريتنر","مكواة شعر","بيبي ليس","سيراميك","فير"],["Cotton pad","قطن","قطنة","كوتون","قطن مكياج"],["Bobby pin","بنس","بنسة","دبوس شعر","بنسه"],["Scrunchie","سكرنشي","ربطة شعر","ربّاطة","توكة","ربطه"],["Hair roller","بيكيجي","رولو","لفافة شعر","كيرلز","بكلة"],["Compact (cosmetics)","مراية بودرة","بودرية","كومباكت","علبة بودرة"],["Highlighter (cosmetics)","هايلايتر","هايلايت","اضاءة"],["Facial mask","ماسك","ماسك وجه","قناع وجه"],["Hair clip","كليب","مشبك شعر","بكلة","كلبس","ماسكة شعر"]]},{"k":"accessories","n":"إكسسوارات","t":"wiki","i":[["Ring (jewellery)","خاتم","محبس"],["Bracelet","اسوارة","إسوارة","اسواره","بريسليت","سوار"],["Earring","حلق","تراجي","حلقة","حلقان"],["Necklace","عقد","سلسال","قلادة","طوق"],["Anklet","خلخال"],["Tiara","تاج","تاجة","تاج عروس"],["Brooch","بروش","دبوس"],["Sunglasses","نظارة شمسية","نظارة شمس","نضارة","نظارة"],["Watch","ساعة","ساعة يد","ساعه"],["Handbag","شنطة","شنطة يد","جزدان","حقيبة","شنطه"],["Backpack","شنطة ظهر","حقيبة ظهر","شنطة مدرسة"],["Wallet","جزدان","محفظة","بوك","جزدان رجالي"],["Belt (clothing)","حزام","قشاط","كمر"],["Necktie","كرافة","كرافيت","ربطة عنق","كرافته","كرفته"],["Bow tie","بابيون","فراشة","ببيون"],["Scarf","سكارف","شال","لفحة","كوفية"],["Keffiyeh","شماغ","حطة","كوفية","حطّة","شماخ"],["Baseball cap","كاب","طاقية","برنيطة","قبعة","كاسكيت"],["Knit cap","طاقية صوف","طاقية","بيني","طاقية شتوية"],["Glove","كفوف","قفازات","جوانتي","كفّ"],["Cufflink","كبك","ازرار قميص","كفلينك"],["Headband","طوق شعر","طوق","هيربند","باندانا"],["Sneakers","سنيكرز","كوتشي","سبورت","بوط رياضي","بوط"],["High-heeled shoe","كعب","كعب عالي","كندرة كعب","هاي هيلز"],["Boot","بوت","جزمة","بوط","جزمه","بوط شتوي"],["Sandal","صندل"],["Slipper","شبشب","شحاطة","شبشب بيت","شحّاطة"],["Misbaha","مسبحة","سبحة","مسباح"],["Fedora","برنيطة","قبعة","فيدورا","برنيطه"]]},{"k":"fashion","n":"أزياء","t":"wiki","i":[["Abaya","عباية","عبايه","عباءة"],["Kaftan","قفطان","كفتان"],["Thawb","ثوب","دشداشة","كندورة","دشداشه","ثوب رجالي"],["Evening gown","فستان سهرة","فستان سهره","سهرة","فستان"],["Wedding dress","فستان عرس","فستان زفاف","فستان عروس","بدلة عرس"],["Jumpsuit","جمبسوت","افرهول","اوفرول","ابرول"],["Kimono","كيمونو"],["Sari","ساري","ساري هندي"],["Tuxedo","توكسيدو","بدلة رسمية","سموكنغ","سموكن"],["Suit","بدلة","طقم","بدله","بدلة رجالي"],["Hoodie","هودي","كنزة بكابتشو","كابوشون"],["Jean jacket","جاكيت جينز"],["Jeans","جينز","بنطلون جينز"],["Leather jacket","جاكيت جلد","جاكيت جلدي"],["Trench coat","ترنش كوت","معطف","كبوت","جاكيت طويل","بالطو"],["Miniskirt","تنورة قصيرة","ميني جيب","جيبة","تنورة"],["Cardigan (sweater)","كارديجان","كنزة","جاكيت صوف","كارديغان"],["Pajamas","بيجاما","بجامة","بيجامة"],["Tracksuit","ترينج","بدلة رياضة","ترنج","تريننغ","بدلة رياضية"],["Blazer","بليزر","جاكيت","بلايزر"],["Poncho","بونشو","بانشو"],["Polo shirt","بولو","تيشيرت بولو","بلوزة بولو"],["T-shirt","تيشيرت","تي شيرت","بلوزة","بلايز"],["Dress shirt","قميص","قميص رسمي"],["Shorts","شورت","برمودا"],["Palestinian costumes","ثوب فلاحي","ثوب مطرز","ثوب فلسطيني","مطرز","تطريز","ثوب"],["Hijab","حجاب","شال","ايشارب"],["Tutu (clothing)","توتو","تنورة باليه","تنورة باليرينا"],["Apron","مريول","مريلة","مريول مطبخ"],["Raincoat","جاكيت مطر","معطف مطر","ريّن كوت"]]},{"k":"decor","n":"ديكور","t":"wiki","i":[["Chandelier","ثريا","ثريّا","نجفة"],["Vase","فازة","مزهرية","فازه"],["Carpet","سجادة","سجاد","موكيت","سجاده"],["Curtain","ستارة","برداية","برادي","ستاره","ستاير"],["Candlestick","شمعدان","شمعدانات"],["Mirror","مراية","مرآة","مرايه","مرايا"],["Picture frame","برواز","اطار","إطار صورة","براويز"],["Wallpaper","ورق جدران","ورق حائط","ورق جدار"],["Cushion","كوشن","خدادية","مخدة كنب"],["Rocking chair","كرسي هزاز","كرسي هزّاز"],["Bean bag chair","بين باغ","كيس جلوس","بف","بين باج"],["Lampshade","أباجورة","اباجورة","اباجوره","ابجورة"],["Bookcase","مكتبة","رف كتب","مكتبه"],["Fireplace","موقدة","مدفأة","شومينه","شومينيه","موقد"],["Grandfather clock","ساعة حائط","ساعة كبيرة","ساعة جد","ساعة"],["Hammock","أرجوحة","مرجوحة","هاموك","مرجيحة"],["Wind chime","اجراس هوائية","جرس رياح","جرس هوا"],["Lantern","فانوس","فوانيس"],["Houseplant","نبتة","نبتة داخلية","زرعة","نبته"],["Aquarium","حوض سمك","اكواريوم","أكواريوم"],["Mosaic","فسيفساء","موزاييك"],["Footstool","بوف","مسند رجلين","بف"],["Coat rack","علاقة","شماعة","علاقة ملابس","علاقه"],["Canopy bed","سرير بناموسية","ناموسية","تخت ملكي","تخت ناموسية"],["Folding screen","بارتيشن","فاصل","حاجز","بارتشن"],["Neon sign","لوحة نيون","نيون","نيون ساين"],["Christmas lights","اضواء","زينة","لمبات زينة","ليد","زينة ضو"],["Candle","شمعة","شمعه","شموع"]]},{"k":"colors","n":"ألوان","t":"color","i":[["#e10600","أحمر","احمر","red","احمر فاقع"],["#1f4fe0","أزرق","ازرق","blue"],["#ff1fa6","فوشي","فوشيا","زهري فاقع","fuchsia"],["#c8a2c8","ليلكي","بنفسجي فاتح","لافندر","ليلك","ليلكي فاتح"],["#d8c3a0","بيج","بيجي","beige"],["#0b1f4b","كحلي","ازرق غامق","نيلي","navy"],["#24d0c4","تركواز","فيروزي","تركوازي","turquoise","تركوازي فاتح"],["#e3bc9a","نيود","nude","بيج وردي"],["#556b2f","زيتي","اخضر زيتي","اخضر غامق"],["#722f37","خمري","نبيتي","عنابي","ماروني","burgundy"],["#d4af37","ذهبي","دهبي","gold"],["#c0c0c0","فضي","سيلفر","silver","فضّي"],["#808080","رمادي","سكني","رصاصي","gray","grey"],["#7b4a2a","بني","قهوائي","brown","بنّي"],["#ff8a00","برتقالي","برتقاني","orange"],["#ffd400","أصفر","اصفر","yellow"],["#1fa33a","أخضر","اخضر","green"],["#000000","أسود","اسود","black"],["#ffffff","أبيض","ابيض","white"],["#ffb6c8","زهري","وردي","بينك","pink","زهري فاتح"],["#6a1fb5","بنفسجي","موف","purple"],["#87ceeb","سماوي","ازرق فاتح","لبني","sky blue","ازرق سماوي"],["#98ffcc","منت","نعناعي","mint","اخضر فاتح","منت جرين"],["#fff3d6","كريمي","اوف وايت","كريم","cream","اوفوايت"],["#ff7f50","مرجاني","كورال","coral"],["#ffcba4","خوخي","بيتش","peach","مشمشي"],["#ccff00","فسفوري","اخضر فسفوري","نيون","ليموني"],["#b8a66b","كاكي","khaki","كاكاوي"],["#c58b2b","عسلي","honey","كراميل","كموني"],["#b87333","نحاسي","برونزي","copper","نحاس"]]},{"k":"flowers","n":"ورود وزهور","t":"wiki","i":[["Rose","جوري","ورد جوري","وردة","ورد","rose","جورية"],["Tulip","توليب","توليبا","خزامى"],["Helianthus annuus","دوار الشمس","عباد الشمس","زهرة الشمس","دوّار الشمس"],["Jasminum sambac","ياسمين","فل","ياسمينة"],["Lavandula angustifolia","لافندر","خزامى","لافاندر"],["Bellis perennis","اقحوان","أقحوان","ديزي","اقحوانة"],["Phalaenopsis","اوركيد","أوركيد","سحلبية","اوركيدا"],["Lilium candidum","زنبق","ليلي","زنبقة","ليليوم"],["Nelumbo nucifera","لوتس","زهرة اللوتس"],["Cherry blossom","زهر الكرز","ساكورا","ازهار الكرز"],["Anemone coronaria","دحنون","حنون","شقائق النعمان","شقايق النعمان"],["Iris nigricans","السوسنة السوداء","سوسنة","سوسن","السوسنة"],["Hibiscus rosa-sinensis","هيبسكس","ختمية","خبيزة","هبسكس"],["Bougainvillea","جهنمية","بوغنفيليا","مجنونة","مجنونه"],["Dianthus caryophyllus","قرنفل","قرنفلة","كارنيشن","قرنفله"],["Gardenia jasminoides","غاردينيا","جاردينيا"],["Magnolia grandiflora","ماغنوليا","مغنوليا"],["Paeonia lactiflora","فاوانيا","بيوني","عود الصليب"],["Narcissus pseudonarcissus","نرجس","نرجسة","ترجس","daffodil"],["Hydrangea macrophylla","هيدرانجيا","كوبية","ورد الكوبية","هيدرانجا"],["Tagetes erecta","قطيفة","ماريجولد","ماريغولد","قطيفه"],["Nymphaea alba","زنبق الماء","نيلوفر","زنبقة الماء"],["Taraxacum officinale","هندباء","طرخشقون","نفّاخة","دندلاين","زهرة الامنيات","نفاخة"],["Syringa vulgaris","ليلك","ليلاك","زهرة الليلك"],["Zantedeschia aethiopica","كالا","زنبق كالا","ليلي كالا"],["Camellia japonica","كاميليا"],["Wisteria","وستارية","ويستيريا","وستيريا"],["Gerbera","جربيرا","جيربيرا"],["Papaver rhoeas","خشخاش","بوبي","زهرة الخشخاش"]]},{"k":"flags","n":"أعلام الدول","t":"flag","i":[["jo","الأردن","الاردن","اردن"],["ps","فلسطين"],["sa","السعودية","سعودية","السعوديه"],["eg","مصر"],["sy","سوريا","سورية","سوريه"],["lb","لبنان"],["iq","العراق","عراق"],["ae","الإمارات","الامارات","امارات"],["kw","الكويت","كويت"],["qa","قطر"],["bh","البحرين","بحرين"],["om","عمان","سلطنة عمان"],["ye","اليمن","يمن"],["ma","المغرب","مغرب"],["dz","الجزائر","جزائر"],["tn","تونس"],["ly","ليبيا"],["sd","السودان","سودان"],["tr","تركيا"],["ir","إيران","ايران"],["fr","فرنسا","france"],["de","ألمانيا","المانيا","germany"],["it","إيطاليا","ايطاليا","italy"],["es","إسبانيا","اسبانيا","spain"],["gb","بريطانيا","انجلترا","انكلترا","المملكة المتحدة","uk"],["us","أمريكا","امريكا","اميركا","الولايات المتحدة","america","usa"],["ca","كندا","canada"],["br","البرازيل","برازيل","brazil"],["ar","الأرجنتين","الارجنتين","ارجنتين","argentina"],["mx","المكسيك","مكسيك","mexico"],["jp","اليابان","يابان","japan"],["cn","الصين","صين","china"],["kr","كوريا","كوريا الجنوبية","korea"],["in","الهند","هند","india"],["pk","باكستان","pakistan"],["ru","روسيا","russia"],["gr","اليونان","يونان","greece"],["pt","البرتغال","برتغال","portugal"],["nl","هولندا","netherlands"],["se","السويد","سويد","sweden"],["ch","سويسرا","switzerland"],["au","أستراليا","استراليا","australia"],["za","جنوب أفريقيا","جنوب افريقيا","south africa"],["ng","نيجيريا","nigeria"],["be","بلجيكا","belgium"],["ie","إيرلندا","ايرلندا","ireland"]]}];
+</script>
+<script>
+{
+/* =========================================================
+   أدوات عامة
+   ========================================================= */
+const Q=new URLSearchParams(location.search);
+const JOIN=(Q.get('join')||'').toUpperCase();
+const OFFLINE=Q.has('offline');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const now=()=>performance.now();
+const COLORS=['#ff4d6d','#3ec1ff','#ffcf3a','#7cf06b','#b07cff','#ff8a3d','#2fe0c5','#ff6ad5','#5b84ff','#d4ff4a','#ff6a4a','#a7d8ff'];
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function loadScript(srcs){return new Promise(res=>{const go=i=>{if(i>=srcs.length)return res(false);const s=document.createElement('script');s.src=srcs[i];s.onload=()=>res(true);s.onerror=()=>{s.remove();go(i+1)};document.head.appendChild(s)};go(0)})}
+const PEER_SRC=['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];
+const QR_SRC=['https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js','https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'];
+const PEER_PREFIX='lammeh-ardiyeh-';
+
+/* =========================================================
+   مطابقة الصوت — متسامحة مع اللهجة الأردنية
+   ========================================================= */
+function base(s){
+  s=String(s||'').toLowerCase()
+    .replace(/[ً-ٰٟـ]/g,'')
+    .replace(/[أإآٱءؤئ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+    .replace(/[^ء-يa-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+  return s.split(' ').map(w=>w.length>3&&w.startsWith('ال')?w.slice(2):w)
+    .map(w=>w.length>4&&/^(وال|بال|فال|كال)/.test(w)?w.slice(3):w).filter(Boolean).join(' ');
+}
+// حروف بتتبدّل باللهجة أو بيخلط بينها المايك
+function coll(s){return s.replace(/ث/g,'ت').replace(/ص/g,'س').replace(/[ذزظض]/g,'د').replace(/[قجغ]/g,'ك').replace(/ط/g,'ت')}
+// كل صيغ الجواب، مع القاف: ق / ء / ك / ج / g
+function makeForms(list,extra){
+  const out=new Set();
+  const add=a=>{const b=base(a);if(!b)return;
+    const idx=[];for(let i=0;i<b.length&&idx.length<3;i++)if(b[i]==='ق')idx.push(i);
+    const total=Math.pow(3,idx.length);
+    for(let m=0;m<total;m++){let s=b.split(''),x=m;idx.forEach(i=>{const r=x%3;x=Math.floor(x/3);s[i]=r===0?'ق':r===1?'ا':''});out.add(coll(s.join('')).replace(/ /g,''))}};
+  list.forEach(add);if(extra)add(extra);
+  return [...out].filter(Boolean);
+}
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const sim=(a,b)=>{const L=Math.max(a.length,b.length);return L?1-lev(a,b)/L:0};
+const need=len=>len<=3?1:len<=5?.8:.74;
+function chunks(t){const w=coll(base(t)).split(' ').filter(Boolean);const s=new Set();for(let i=0;i<w.length;i++){let c='';for(let k=0;k<4&&i+k<w.length;k++){c+=w[i+k];s.add(c)}}return [...s]}
+function isMatch(t,forms){for(const c of chunks(t))for(const f of forms){if(c===f)return true;if(Math.abs(c.length-f.length)<=3&&sim(c,f)>=need(f.length))return true}return false}
+const PASSW=makeForms(['باس','pass','باسس','التالي','نكست','next','بعده','بعدو']);
+function isPass(t){for(const c of chunks(t))if(PASSW.includes(c))return true;return false}
+window.__match={base,coll,makeForms,isMatch,isPass};
+
+/* =========================================================
+   أصوات بسيطة
+   ========================================================= */
+let AC=null;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,d=.12,type='sine',v=.18,when=0){const a=audio();if(!a)return;const t=a.currentTime+when;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
+const SFX={
+  tick(){tone(1200,.05,'square',.07)},
+  low(){tone(880,.09,'square',.12)},
+  ok(){tone(880,.1,'sine',.22);tone(1320,.16,'sine',.2,.08)},
+  pass(){tone(220,.28,'sawtooth',.12)},
+  join(){tone(660,.08,'triangle',.18);tone(990,.12,'triangle',.16,.07)},
+  spin(){tone(520+rnd(200),.04,'triangle',.12)},
+  land(){tone(392,.12,'triangle',.2);tone(523,.12,'triangle',.2,.1);tone(784,.25,'triangle',.2,.2)},
+  win(){[523,659,784,1046].forEach((f,i)=>tone(f,.3,'triangle',.2,i*.12))},
+  lose(){tone(300,.25,'sawtooth',.15);tone(200,.45,'sawtooth',.15,.2)},
+  go(){tone(1046,.3,'square',.14)}
+};
+
+/* =========================================================
+   الفئات والصور
+   ========================================================= */
+const CAT={};CATS.forEach(c=>{CAT[c.k]=c;c.items=c.i.map((x,j)=>({id:c.k+':'+j,t:x[0],a:x.slice(1),img:null,ok:false,bad:false}));});
+function itemForms(c,it){const extra=c.t==='wiki'?it.t.replace(/\s*\(.*?\)\s*/g,' ').trim():null;return it._f||(it._f=makeForms(it.a,extra))}
+function placeholder(c,it,j){const hue=(j*47)%360;return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"><rect width="640" height="480" fill="hsl(${hue},55%,45%)"/><text x="320" y="270" font-size="90" text-anchor="middle" fill="#fff" font-family="sans-serif">${j+1}</text></svg>`)}
+let INDEX_STATE='idle';
+async function buildIndex(onProgress){
+  INDEX_STATE='loading';
+  for(const c of CATS){
+    if(c.t==='flag')c.items.forEach(it=>it.img='https://flagcdn.com/w640/'+it.t+'.png');
+    if(c.t==='color')c.items.forEach(it=>{it.img=null;it.ok=true});
+    if(OFFLINE&&c.t!=='color')c.items.forEach((it,j)=>it.img=placeholder(c,it,j));
+  }
+  if(OFFLINE){INDEX_STATE='done';onProgress&&onProgress(1);return}
+  const wiki=[];CATS.forEach(c=>{if(c.t==='wiki')c.items.forEach(it=>wiki.push(it))});
+  const batches=[];for(let i=0;i<wiki.length;i+=45)batches.push(wiki.slice(i,i+45));
+  let done=0;
+  const run=async b=>{
+    const url='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=720&redirects=1&titles='+encodeURIComponent(b.map(x=>x.t).join('|'));
+    for(let tries=0;tries<3;tries++){
+      try{const r=await fetch(url);const j=await r.json();const q=j.query||{};
+        const fw={};(q.normalized||[]).forEach(x=>fw[x.from]=x.to);const rd={};(q.redirects||[]).forEach(x=>rd[x.from]=x.to);
+        const img={};Object.values(q.pages||{}).forEach(p=>{if(p.thumbnail&&p.thumbnail.source)img[p.title]=p.thumbnail.source});
+        b.forEach(it=>{let t=it.t;t=fw[t]||t;t=rd[t]||t;t=fw[t]||t;if(img[t])it.img=img[t]});
+        break;
+      }catch(e){await new Promise(r=>setTimeout(r,600))}
+    }
+    done++;onProgress&&onProgress(done/batches.length);
+  };
+  const queue=batches.slice();const workers=Array.from({length:4},async()=>{while(queue.length)await run(queue.shift())});
+  await Promise.all(workers);
+  INDEX_STATE='done';
+}
+const MIN_ITEMS=10;
+function catCount(c){return c.t==='color'?c.items.length:c.items.filter(it=>it.img&&!it.bad).length}
+function catOk(c){return INDEX_STATE==='done'&&catCount(c)>=MIN_ITEMS}
+function catCover(c){if(c.t==='color')return null;const it=c.items.find(it=>it.img&&!it.bad);return it?it.img:null}
+const LOADS={};
+function preloadCat(k,onTick){
+  const c=CAT[k];if(LOADS[k])return LOADS[k];
+  const st={total:0,ok:0,done:0};LOADS[k]=st;
+  if(c.t==='color'){st.total=st.ok=st.done=c.items.length;return st}
+  const list=c.items.filter(it=>it.img&&!it.bad);st.total=list.length;
+  let i=0;const next=()=>{if(i>=list.length)return;const it=list[i++];const im=new Image();im.decoding='async';
+    const fin=good=>{if(good){it.ok=true;st.ok++}else{it.bad=true}st.done++;onTick&&onTick();next()};
+    im.onload=()=>fin(true);im.onerror=()=>fin(false);im.src=it.img};
+  for(let w=0;w<6;w++)next();
+  return st;
+}
+
+/* =========================================================
+   الشبكة (PeerJS)
+   ========================================================= */
+function makeCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ';let s='';for(let i=0;i<4;i++)s+=A[rnd(A.length)];return s}
+
+if(JOIN)startPhone();else startHost();
+
+/* =========================================================
+   =====================  المضيف  ==========================
+   ========================================================= */
+function startHost(){
+document.body.classList.add('host');
+const G={phase:'lobby',players:{},order:[],settings:{per:1,time:45,mode:'cell'},cells:[],cols:0,rows:0,
+  turn:null,duel:null,res:null,paused:false,used:{},msg:'',elim:[],winnerChoice:false};
+let CODE=makeCode();let PEER=null;const CONN={};let netNote='جاري تجهيز الاتصال…';let idxProg=0;
+window.__G=G;
+
+function players(){return G.order.map(id=>G.players[id]).filter(Boolean)}
+function cellsOf(pid){return G.cells.filter(c=>c.owner===pid)}
+function alive(){return players().filter(p=>cellsOf(p.id).length>0)}
+function nbrs(cell){const r=cell.r,c=cell.c;return G.cells.filter(x=>(Math.abs(x.r-r)+Math.abs(x.c-c))===1)}
+function targetsOf(pid){const s=new Set();cellsOf(pid).forEach(c=>nbrs(c).forEach(n=>{if(n.owner!==pid)s.add(n)}));return [...s]}
+function nextColor(){const used=new Set(players().map(p=>p.color));return COLORS.find(c=>!used.has(c))||COLORS[rnd(COLORS.length)]}
+
+/* ---------- network ---------- */
+async function hostNet(){
+  const ok=await loadScript(PEER_SRC);
+  if(!ok||typeof Peer==='undefined'){netNote='ما قدرت أحمّل مكتبة الاتصال. تأكد من الإنترنت — بتقدر تجرب مع بوتات.';render();return}
+  const open=()=>{
+    PEER=new Peer(PEER_PREFIX+CODE.toLowerCase(),{debug:0});
+    PEER.on('open',()=>{netNote='';render()});
+    PEER.on('error',e=>{if(e&&e.type==='unavailable-id'){CODE=makeCode();try{PEER.destroy()}catch(_){}open();return}netNote='مشكلة بالاتصال، بحاول من جديد…';render();setTimeout(()=>{if(PEER&&PEER.disconnected)try{PEER.reconnect()}catch(_){}} ,2000)});
+    PEER.on('disconnected',()=>{setTimeout(()=>{try{PEER.reconnect()}catch(_){}},1500)});
+    PEER.on('connection',conn=>{
+      conn.on('data',d=>{try{onMsg(conn,typeof d==='string'?JSON.parse(d):d)}catch(e){console.error(e)}});
+      conn.on('close',()=>{for(const id in CONN)if(CONN[id]===conn){delete CONN[id];const p=G.players[id];if(p){p.online=false;render()}}});
+    });
+  };
+  open();
+}
+function send(pid,m){const c=CONN[pid];if(c&&c.open){try{c.send(JSON.stringify(m))}catch(e){}}}
+const lastSent={};
+let syncQ=false;
+function sync(){if(syncQ)return;syncQ=true;queueMicrotask(()=>{syncQ=false;for(const p of players()){if(p.bot||!CONN[p.id])continue;const v=JSON.stringify({t:'view',v:viewFor(p.id)});if(lastSent[p.id]!==v){lastSent[p.id]=v;try{CONN[p.id].send(v)}catch(e){}}}})}
+function onMsg(conn,m){
+  if(m.t==='hello'){
+    let pid=m.pid;let p=G.players[pid];
+    const name=String(m.name||'').trim().slice(0,14)||'لاعب';
+    if(!p){
+      if(G.phase!=='lobby'&&G.phase!=='pick'){conn.send(JSON.stringify({t:'view',v:{phase:'late'}}));return}
+      if(players().length>=12){conn.send(JSON.stringify({t:'view',v:{phase:'full'}}));return}
+      p={id:pid,name,color:nextColor(),bot:false,cats:[],online:true};G.players[pid]=p;G.order.push(pid);SFX.join();
+    }else{p.online=true;if(G.phase==='lobby')p.name=name}
+    CONN[pid]=conn;delete lastSent[pid];render();sync();return;
+  }
+  const pid=Object.keys(CONN).find(k=>CONN[k]===conn);if(!pid)return;
+  act(pid,m);
+}
+
+/* ---------- actions (phones + bots) ---------- */
+function act(pid,m){
+  const p=G.players[pid];if(!p)return;
+  if(m.t==='pick'&&G.phase==='pick'){
+    const c=CAT[m.k];if(!c||!catOk(c))return;
+    if(p.cats.includes(m.k)){p.cats=p.cats.filter(x=>x!==m.k)}
+    else{if(takenBy(m.k))return;if(p.cats.length>=G.settings.per)p.cats.shift();p.cats.push(m.k)}
+    render();sync();return;
+  }
+  if(m.t==='target'&&G.phase==='choose'&&G.turn&&G.turn.pid===pid){chooseTarget(m.cell);return}
+  if(m.t==='cont'&&G.phase==='result'&&G.winnerChoice&&G.res&&G.res.winner===pid){contChoice(m.v);return}
+  const D=G.duel;if(!D)return;
+  if(m.t==='ready'&&G.phase==='ready'){if(pid===D.a)D.rd.a=true;if(pid===D.b)D.rd.b=true;render();sync();maybeCount();return}
+  if(G.phase!=='duel'||D.st!=='play'||m.iid!==D.iid)return;
+  const actPid=D.act==='a'?D.a:D.b;
+  if(m.t==='hit'&&pid===actPid){hit();return}
+  if(m.t==='pass'&&pid===actPid){pass();return}
+  if(m.t==='confirm'&&pid!==D.a&&pid!==D.b){hit();return}
+  if(m.t==='heard'&&pid===actPid){D.heard=String(m.x||'').slice(0,80);paintHeard();return}
+}
+function takenBy(k){return players().find(p=>p.cats.includes(k))}
+
+/* ---------- bots ---------- */
+const BOTN=['بوت أبو علي','بوت سلمى','بوت النشمي','بوت لولو','بوت عبود','بوت ريم','بوت حمودة','بوت جود'];
+function addBot(){if(players().length>=12)return;const id='bot'+Math.random().toString(36).slice(2,7);const used=new Set(players().map(p=>p.name));const name=BOTN.find(n=>!used.has(n))||('بوت '+(players().length+1));
+  G.players[id]={id,name,color:nextColor(),bot:true,cats:[],online:true};G.order.push(id);SFX.join();render();sync()}
+function botPicks(){for(const p of players()){if(!p.bot)continue;while(p.cats.length<G.settings.per){const free=CATS.filter(c=>catOk(c)&&!takenBy(c.k));if(!free.length)break;p.cats.push(free[rnd(free.length)].k)}}}
+
+/* ---------- lobby → pick ---------- */
+function toPick(){if(players().length<2)return;players().forEach(p=>p.cats=[]);G.phase='pick';botPicks();render();sync()}
+function fillPicks(){for(const p of players()){while(p.cats.length<G.settings.per){const free=CATS.filter(c=>catOk(c)&&!takenBy(c.k));if(!free.length)break;p.cats.push(free[rnd(free.length)].k)}}render();sync()}
+function allPicked(){return players().every(p=>p.cats.length===G.settings.per)}
+
+/* ---------- board ---------- */
+const DIMS={1:[1,1],2:[2,1],3:[3,1],4:[2,2],5:[3,2],6:[3,2],7:[4,2],8:[4,2],9:[3,3],10:[4,3],11:[4,3],12:[4,3],13:[5,3],14:[5,3],15:[5,3],16:[4,4],17:[5,4],18:[5,4],19:[5,4],20:[5,4]};
+function dimsFor(n){if(DIMS[n])return DIMS[n];const c=Math.ceil(Math.sqrt(n*1.4));return [c,Math.ceil(n/c)]}
+function buildBoard(){
+  const pairs=[];players().forEach(p=>p.cats.forEach(k=>pairs.push({owner:p.id,cat:k})));
+  shuffle(pairs);const [cols,rows]=dimsFor(pairs.length);G.cols=cols;G.rows=rows;
+  G.cells=pairs.map((x,i)=>({i,r:Math.floor(i/cols),c:i%cols,cat:x.cat,owner:x.owner,home:x.owner}));
+  G.used={};G.elim=[];
+  // نفصل مربعات نفس اللاعب عن بعض قدر الإمكان (عدالة)
+  for(let pass=0;pass<40;pass++){let bad=G.cells.find(c=>nbrs(c).some(n=>n.owner===c.owner));if(!bad)break;const sw=G.cells[rnd(G.cells.length)];[bad.cat,sw.cat]=[sw.cat,bad.cat];[bad.owner,sw.owner]=[sw.owner,bad.owner];bad.home=bad.owner;sw.home=sw.owner}
+  G.cells.forEach(c=>c.home=c.owner);
+}
+function startGame(){if(!allPicked())return;buildBoard();G.phase='board';G.msg='';render();sync();setTimeout(spin,1400)}
+
+/* ---------- spin ---------- */
+let spinTimer=null;
+function spin(){
+  const al=alive();if(al.length<=1){endGame();return}
+  G.phase='spin';G.turn=null;G.winnerChoice=false;G.msg='القرعة…';
+  const chosen=al[rnd(al.length)];const pool=G.cells.slice();const finalCell=shuffle(cellsOf(chosen.id))[0];
+  let steps=22+rnd(6),delay=60;G.lit=null;
+  const step=()=>{if(steps<=0){G.lit=finalCell.i;SFX.land();G.turn={pid:chosen.id,from:null,target:null};G.msg='';setTimeout(()=>toChoose(chosen.id),900);render();sync();return}
+    G.lit=pool[rnd(pool.length)].i;SFX.spin();paintBoardLit();steps--;delay*=1.11;spinTimer=setTimeout(step,delay)};
+  render();sync();step();
+}
+let chooseTimer=null;
+function toChoose(pid){
+  G.phase='choose';G.turn={pid,from:null,target:null};G.lit=null;G.chooseUntil=Date.now()+25000;render();sync();
+  clearTimeout(chooseTimer);
+  const p=G.players[pid];
+  if(p.bot)chooseTimer=setTimeout(()=>{const t=targetsOf(pid);chooseTarget(t[rnd(t.length)].i)},1600);
+  else chooseTimer=setTimeout(()=>{if(G.phase==='choose'&&G.turn&&G.turn.pid===pid){const t=targetsOf(pid);chooseTarget(t[rnd(t.length)].i)}},25000);
+}
+function chooseTarget(ci){
+  const pid=G.turn.pid;const tgt=G.cells[ci];if(!tgt||tgt.owner===pid)return;
+  const from=shuffle(cellsOf(pid).filter(c=>nbrs(c).includes(tgt)))[0];if(!from)return;
+  clearTimeout(chooseTimer);
+  G.turn={pid,from:from.i,target:tgt.i};
+  startDuel(pid,tgt.owner,tgt);
+}
+
+/* ---------- duel ---------- */
+function startDuel(a,b,cell){
+  const D={a,b,cell:cell.i,cat:cell.cat,clk:{a:G.settings.time*1000,b:G.settings.time*1000},act:Math.random()<.5?'a':'b',
+    st:'wait',iid:null,item:null,rd:{a:!!G.players[a].bot,b:!!G.players[b].bot},seq:0,heard:'',deck:[],n:{a:0,b:0},p:{a:0,b:0}};
+  G.duel=D;G.phase='ready';G.paused=false;
+  const ld=preloadCat(cell.cat,()=>{if(G.phase==='ready'){paintLoad();maybeCount()}});
+  D.load=ld;render();sync();
+  setTimeout(maybeCount,300);
+}
+function maybeCount(){
+  const D=G.duel;if(!D||G.phase!=='ready'||D.counting)return;
+  const ld=D.load;const enough=ld.ok>=Math.min(8,ld.total)||(ld.done>=ld.total);
+  if(D.rd.a&&D.rd.b&&enough){
+    if(ld.ok===0&&CAT[D.cat].t!=='color'){G.msg='الصور ما تحمّلت — جرّب فئة ثانية';render();return}
+    D.counting=true;let n=3;D.count=n;render();sync();SFX.tick();
+    const t=()=>{n--;D.count=n;if(n<=0){D.count=0;beginPlay();return}SFX.tick();render();sync();setTimeout(t,800)};setTimeout(t,800);
+  }
+}
+function forceStart(){const D=G.duel;if(!D)return;D.rd.a=D.rd.b=true;if(D.load.done<D.load.total&&D.load.ok<3){G.msg='استنى شوي، الصور لسا بتحمّل…';render();return}maybeCount()}
+function drawItem(){
+  const D=G.duel;const c=CAT[D.cat];
+  const pool=c.items.filter(it=>c.t==='color'||it.ok);
+  if(!G.used[D.cat])G.used[D.cat]=new Set();
+  let fresh=pool.filter(it=>!G.used[D.cat].has(it.id));
+  if(!fresh.length){G.used[D.cat]=new Set(D.recent||[]);fresh=pool.filter(it=>!G.used[D.cat].has(it.id));if(!fresh.length)fresh=pool}
+  const it=fresh[rnd(fresh.length)];G.used[D.cat].add(it.id);
+  D.recent=(D.recent||[]).concat(it.id).slice(-4);
+  D.item=it;D.seq++;D.iid=D.cat+'#'+D.seq;D.heard='';
+}
+let LOOP=null,lastT=0,botT=null,lastSec=-1;
+function beginPlay(){
+  const D=G.duel;G.phase='duel';D.st='play';drawItem();SFX.go();lastT=now();
+  clearInterval(LOOP);LOOP=setInterval(loop,50);render();sync();botMove();
+}
+function loop(){
+  const D=G.duel;if(!D||G.phase!=='duel'){clearInterval(LOOP);return}
+  const t=now();const dt=t-lastT;lastT=t;if(G.paused)return;
+  if(D.st==='play'||D.st==='pass'){
+    D.clk[D.act]-=dt;
+    const s=Math.ceil(D.clk[D.act]/1000);
+    if(s!==lastSec){lastSec=s;if(s<=10&&s>0)SFX.low();clockMsg()}
+    if(D.clk[D.act]<=0){D.clk[D.act]=0;over();return}
+  }
+  if(D.st==='pass'&&t>=D.until){D.st='play';drawItem();render();sync();botMove()}
+  else if(D.st==='grace'&&t>=D.until){D.act=D.act==='a'?'b':'a';D.st='play';drawItem();lastSec=-1;render();sync();botMove()}
+  paintClocks();
+}
+let clkTick=0;
+function clockMsg(){const D=G.duel;if(!D)return;const m={t:'clk',a:Math.max(0,Math.ceil(D.clk.a/100)/10),b:Math.max(0,Math.ceil(D.clk.b/100)/10),act:D.act,st:D.st,iid:D.iid};players().forEach(p=>{if(!p.bot)send(p.id,m)})}
+setInterval(()=>{if(G.phase==='duel'&&!G.paused)clockMsg()},300);
+function hit(){const D=G.duel;if(!D||D.st!=='play')return;D.st='grace';D.until=now()+750;D.n[D.act]++;D.flash='ok';SFX.ok();clearTimeout(botT);render();sync()}
+function pass(){const D=G.duel;if(!D||D.st!=='play')return;D.st='pass';D.until=now()+3000;D.p[D.act]++;D.flash='pass';SFX.pass();clearTimeout(botT);render();sync()}
+function botMove(){
+  clearTimeout(botT);const D=G.duel;if(!D||D.st!=='play')return;const pid=D.act==='a'?D.a:D.b;if(!G.players[pid].bot)return;
+  const iid=D.iid;const r=Math.random();botT=setTimeout(()=>{if(G.duel!==D||D.iid!==iid||D.st!=='play'||G.paused){if(G.paused)botMove();return}if(r<.12)pass();else hit()},1300+rnd(3200));
+}
+function over(){
+  const D=G.duel;D.st='over';clearInterval(LOOP);clearTimeout(botT);
+  const loser=D.act==='a'?D.a:D.b,winner=D.act==='a'?D.b:D.a;
+  G.res={winner,loser,cell:D.cell,cat:D.cat};SFX.lose();setTimeout(()=>SFX.win(),500);
+  render();sync();
+  setTimeout(()=>applyResult(),2600);
+}
+function applyResult(){
+  const {winner,loser}=G.res;const D=G.duel;
+  const stake=D.b===loser?D.cell:G.turn.from; // المهاجم بيخسر مربعه اللي هاجم منه
+  const changed=[];
+  if(G.settings.mode==='all'){G.cells.forEach(c=>{if(c.owner===loser){c.owner=winner;changed.push(c.i)}})}
+  else{const c=G.cells[stake];if(c){c.owner=winner;changed.push(c.i)}}
+  G.flip=changed;
+  if(!cellsOf(loser).length)G.elim.push(loser);
+  G.phase='result';G.duel=null;
+  const owners=new Set(G.cells.map(c=>c.owner));
+  render();sync();
+  setTimeout(()=>{G.flip=[];
+    if(owners.size<=1){endGame();return}
+    G.winnerChoice=true;render();sync();
+    const w=G.players[winner];
+    clearTimeout(chooseTimer);
+    chooseTimer=setTimeout(()=>{if(G.phase==='result')contChoice(w.bot&&Math.random()<.5?'go':'spin')},w.bot?1800:12000);
+  },1300);
+}
+function contChoice(v){clearTimeout(chooseTimer);const w=G.res.winner;G.winnerChoice=false;if(v==='go'&&targetsOf(w).length)toChoose(w);else spin()}
+function endGame(){clearInterval(LOOP);clearTimeout(spinTimer);G.phase='end';G.duel=null;SFX.win();render();sync()}
+function resetToLobby(){clearInterval(LOOP);clearTimeout(spinTimer);clearTimeout(chooseTimer);clearTimeout(botT);G.phase='lobby';G.duel=null;G.res=null;G.turn=null;G.cells=[];G.paused=false;G.msg='';players().forEach(p=>p.cats=[]);render();sync()}
+
+/* ---------- per-phone view ---------- */
+function mini(pid,withTargets){
+  const tg=withTargets?new Set(targetsOf(pid).map(c=>c.i)):new Set();
+  return {cols:G.cols,rows:G.rows,cells:G.cells.map(c=>({i:c.i,col:G.players[c.owner].color,own:c.owner===pid,t:tg.has(c.i),k:CAT[c.cat].n,n:G.players[c.owner].name}))};
+}
+function viewFor(pid){
+  const p=G.players[pid];const v={phase:G.phase,me:{name:p.name,color:p.color},paused:G.paused};
+  if(G.phase==='lobby'){v.players=players().map(x=>({n:x.name,c:x.color}));return v}
+  if(G.phase==='pick'){v.per=G.settings.per;v.mine=p.cats;v.cats=CATS.map(c=>{const by=takenBy(c.k);return {k:c.k,n:c.n,ok:catOk(c),cv:catCover(c),by:by&&by.id!==pid?by.color:null}});return v}
+  if(G.phase==='board'||G.phase==='spin'){v.mini=mini(pid,false);return v}
+  if(G.phase==='choose'){const t=G.players[G.turn.pid];v.turn={me:G.turn.pid===pid,n:t.name,c:t.color};v.mini=mini(pid,G.turn.pid===pid);return v}
+  if((G.phase==='ready'||G.phase==='duel')&&G.duel){
+    const D=G.duel;const role=pid===D.a?'a':pid===D.b?'b':'spec';
+    v.d={role,cat:CAT[D.cat].n,A:{n:G.players[D.a].name,c:G.players[D.a].color},B:{n:G.players[D.b].name,c:G.players[D.b].color},
+      rd:role!=='spec'?D.rd[role]:null,count:D.count,st:D.st,act:D.act,iid:D.iid};
+    if(G.phase==='duel'&&D.item){
+      if(role!=='spec'&&D.act===role&&D.st==='play')v.d.forms=itemForms(CAT[D.cat],D.item);
+      if(role==='spec'||D.st!=='play')v.d.ans=D.item.a[0];
+    }
+    return v;
+  }
+  if(G.phase==='result'&&G.res){const r=G.res;v.r={w:G.players[r.winner].name,wc:G.players[r.winner].color,l:G.players[r.loser].name,me:r.winner===pid?'w':r.loser===pid?'l':'s',choice:G.winnerChoice&&r.winner===pid&&targetsOf(pid).length>0,out:!cellsOf(pid).length};return v}
+  if(G.phase==='end'){v.rank=ranking().map(x=>({n:x.name,c:x.color,k:cellsOf(x.id).length}));return v}
+  return v;
+}
+function ranking(){const out=G.elim.slice();return players().slice().sort((a,b)=>{const d=cellsOf(b.id).length-cellsOf(a.id).length;if(d)return d;return out.indexOf(b.id)-out.indexOf(a.id)})}
+
+/* ---------- rendering ---------- */
+const app=$('#app');
+function topBar(extra){return `<div class="top"><div class="logo"><i><b></b><b></b><b></b><b></b></i>الأرضية</div><div class="sp"></div>${extra||''}</div>`}
+function render(){
+  const ph=G.phase;let h='';
+  if(ph==='lobby')h=rLobby();
+  else if(ph==='pick')h=rPick();
+  else if(ph==='board'||ph==='spin'||ph==='choose'||ph==='result')h=rBoard();
+  else if(ph==='ready'||ph==='duel')h=rDuel();
+  else if(ph==='end')h=rEnd();
+  app.innerHTML=`<div id="host">${h}</div>${G.paused?`<div class="overlay"><div><div class="crown">⏸</div><div class="status">متوقفة مؤقتاً</div><button class="btn-gold" data-a="pause">كمّل</button></div></div>`:''}`;
+  if(ph==='lobby')drawQR();
+  paintClocks();
+}
+function joinURL(){return location.origin+location.pathname+'?join='+CODE}
+let qrDone='';
+function drawQR(){const box=$('#qr');if(!box)return;if(typeof QRCode==='undefined'){box.classList.add('hidden');return}box.innerHTML='';try{new QRCode(box,{text:joinURL(),width:170,height:170,colorDark:'#0c0a1d',colorLight:'#ffffff'})}catch(e){}}
+function seg(name,opts,val){return `<div class="seg">${opts.map(([v,l])=>`<button data-set="${name}" data-v="${v}" aria-pressed="${String(val)===String(v)}">${l}</button>`).join('')}</div>`}
+function rLobby(){
+  const ps=players();
+  return topBar(`<span class="chip">${INDEX_STATE==='done'?`${CATS.filter(catOk).length} فئة جاهزة`:`تجهيز الصور ${Math.round(idxProg*100)}%`}</span>`)+`
+  <div class="stage"><div class="lobby">
+    <div class="joinbox">
+      <h1>مين بياخذ الأرضية؟</h1>
+      <div class="mut" style="font-size:20px;font-weight:700">امسحوا الكود بالتلفون، أو افتحوا الرابط واكتبوا الرمز</div>
+      <div id="qr"></div>
+      <div class="code">${esc(CODE)}</div>
+      <div class="mut" style="direction:ltr;font-size:15px;word-break:break-all">${esc(joinURL())}</div>
+      ${netNote?`<div class="chip" style="white-space:normal">${esc(netNote)}</div>`:''}
+    </div>
+    <div class="side">
+      <div class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><b style="font-size:20px">اللاعبين (${ps.length})</b><span class="sp" style="flex:1"></span><button class="btn-ghost" data-a="bot" style="min-height:40px;padding:6px 14px">+ بوت للتجربة</button></div>
+        <div class="plist">${ps.length?ps.map(p=>`<span class="pl"><span class="dot" style="background:${p.color}"></span>${esc(p.name)}${p.online?'':' <small class="mut">(فاصل)</small>'}<button class="x" data-kick="${p.id}" aria-label="شيل">✕</button></span>`).join(''):'<span class="mut">لسا ما حدا دخل…</span>'}</div></div>
+      <div class="card setrow">
+        <b>فئات لكل لاعب</b>${seg('per',[[1,'وحدة'],[2,'ثنتين'],[3,'ثلاث']],G.settings.per)}
+        <b>وقت كل لاعب</b>${seg('time',[[30,'30 ث'],[45,'45 ث'],[60,'60 ث']],G.settings.time)}
+        <b>الخاسر بيخسر</b>${seg('mode',[['cell','المربع بس'],['all','كل أرضه']],G.settings.mode)}
+      </div>
+      <button class="btn-gold" data-a="topick" style="font-size:24px;min-height:64px" ${ps.length<2||INDEX_STATE!=='done'?'disabled':''}>يلا نختار الفئات ←</button>
+      <div class="mut" style="font-size:14px">الصور من ويكيبيديا والأعلام من flagcdn. المايك بيشتغل أحسن على Chrome بأندرويد.</div>
+    </div>
+  </div></div>`;
+}
+function rPick(){
+  const ps=players();const per=G.settings.per;
+  return topBar(`<span class="chip">كل لاعب بيختار ${per===1?'فئة وحدة':per===2?'فئتين':'3 فئات'} من تلفونه</span>`)+`
+  <div class="stage"><div class="pick">
+    <div class="pickhead"><h2>اختاروا فئاتكم</h2><div class="plist">${ps.map(p=>`<span class="pl" style="${p.cats.length===per?`box-shadow:0 0 0 2px ${p.color}`:''}"><span class="dot" style="background:${p.color}"></span>${esc(p.name)} <span class="mut">${p.cats.length}/${per}</span></span>`).join('')}</div></div>
+    <div class="catgrid">${CATS.map(c=>{const by=takenBy(c.k);const cv=catCover(c);const ok=catOk(c);
+      return `<div class="cat ${ok?'':'off'} ${by?'taken':''}" style="${cv?`background-image:url('${esc(cv)}');`:c.t==='color'?'background:conic-gradient(#ff4d6d,#ffcf3a,#7cf06b,#3ec1ff,#b07cff,#ff4d6d);':''}--c:${by?by.color:'transparent'}">${by?`<span class="by" style="background:${by.color}">${esc(by.name)}</span>`:''}<span class="nm">${esc(c.n)}${ok?'':' <small class="mut">(ما في صور كفاية)</small>'}</span></div>`}).join('')}</div>
+    <div class="pickfoot"><button class="btn-ghost" data-a="lobby">→ رجوع</button><button class="btn-ghost" data-a="fill">وزّع الباقي عشوائي</button><span style="flex:1"></span>
+      <button class="btn-gold" data-a="start" style="font-size:22px;min-height:60px" ${allPicked()?'':'disabled'}>ابدأوا اللعبة ←</button></div>
+  </div></div>`;
+}
+function tileHTML(c){const p=G.players[c.owner];const cls=[];
+  if(G.lit===c.i)cls.push('lit');
+  if(G.phase==='choose'&&G.turn){const tg=targetsOf(G.turn.pid).map(x=>x.i);if(tg.includes(c.i))cls.push('tgt');else if(c.owner!==G.turn.pid)cls.push('dim')}
+  if(G.flip&&G.flip.includes(c.i))cls.push('flip');
+  return `<div class="tile ${cls.join(' ')}" data-i="${c.i}" style="--c:${p.color}"><div class="o">${esc(p.name)}</div><div class="k">${esc(CAT[c.cat].n)}</div></div>`}
+function floorHTML(){const slots=[];for(let i=0;i<G.cols*G.rows;i++){const c=G.cells[i];slots.push(c?tileHTML(c):'<div class="tile void"></div>')}
+  return `<div class="floor" style="grid-template-columns:repeat(${G.cols},minmax(0,1fr));--ar:${G.cols/G.rows}">${slots.join('')}</div>`}
+function standingsHTML(){return players().map(p=>({p,n:cellsOf(p.id).length})).sort((a,b)=>b.n-a.n).map(({p,n})=>`<div class="st ${n?'':'out'}"><span class="dot" style="background:${p.color}"></span><span>${esc(p.name)}</span><span class="n">${n}</span></div>`).join('')}
+function rBoard(){
+  let status='';
+  if(G.phase==='spin')status='🎲 القرعة…';
+  else if(G.phase==='board')status='جاهزين؟';
+  else if(G.phase==='choose'){const p=G.players[G.turn.pid];status=`<span style="color:${p.color}">${esc(p.name)}</span> بيختار مين يتحدّى`}
+  else if(G.phase==='result'&&G.res){const w=G.players[G.res.winner],l=G.players[G.res.loser];
+    status=`<span style="color:${w.color}">${esc(w.name)}</span> فاز على ${esc(l.name)}${!cellsOf(l.id).length?' — وطلع من اللعبة!':''}`;
+    if(G.winnerChoice)status+=`<div class="mut" style="font-size:22px;font-family:var(--body);font-weight:700">بيكمّل تحدي ولا قرعة؟</div>`}
+  return topBar(`<span class="chip">${G.cells.length} مربع</span><button class="btn-ghost" data-a="end" style="min-height:40px;padding:6px 14px">إنهاء</button>`)+`
+  <div class="stage"><div class="boardwrap">
+    <div class="floorbox"><div class="banner"><div class="status">${status}</div></div>${floorHTML()}</div>
+    <div class="standings"><b class="mut">الترتيب</b>${standingsHTML()}</div>
+  </div></div>`;
+}
+function paintBoardLit(){document.querySelectorAll('.tile.lit').forEach(t=>t.classList.remove('lit'));const t=document.querySelector(`.tile[data-i="${G.lit}"]`);if(t)t.classList.add('lit')}
+function rDuel(){
+  const D=G.duel;const A=G.players[D.a],B=G.players[D.b];const c=CAT[D.cat];
+  const side=(p,k)=>`<div class="side-p ${G.phase==='duel'&&D.act===k&&D.st!=='over'?'act':''}" style="--c:${p.color}">
+    <span class="tag">${k==='a'?'المتحدّي':'صاحب الأرض'}</span>
+    <div class="nm">${esc(p.name)}</div>
+    <div class="clock" id="clk-${k}">${fmt(D.clk[k])}</div>
+    ${G.phase==='ready'?`<span class="tag">${D.rd[k]?'✓ جاهز':'بستنى…'}</span>`:`<span class="tag">✓ ${D.n[k]} · باس ${D.p[k]}</span>`}
+  </div>`;
+  let center='';
+  if(G.phase==='ready'){
+    if(D.count>0)center=`<div class="center"><div class="bigcount">${D.count}</div></div>`;
+    else center=`<div class="center"><div><div class="vs">VS</div><div class="status" style="margin-top:14px">${esc(c.n)}</div><div class="mut" id="loadtxt" style="font-weight:700">${loadTxt()}</div>
+      <div class="mut" style="margin-top:10px;font-weight:700">كل واحد يكبس «جاهز» على تلفونه</div>${G.msg?`<div class="chip" style="margin-top:10px">${esc(G.msg)}</div>`:''}</div></div>`;
+  }else{
+    const it=D.item;
+    if(it){
+      if(c.t==='color')center=`<div class="swatch" style="background:${esc(it.t)}"></div>`;
+      else center=`<div class="bgimg" style="background-image:url('${esc(it.img)}')"></div><img src="${esc(it.img)}" alt="">`;
+      if(D.st==='grace')center+=`<div class="ans ok">✓ ${esc(it.a[0])}</div>`;
+      if(D.st==='pass')center+=`<div class="ans pass">باس — ${esc(it.a[0])}</div>`;
+      if(D.st==='over'){const w=G.players[G.res.winner];center+=`<div class="center" style="background:rgba(8,6,20,.7)"><div><div class="mut" style="font-size:24px;font-weight:800">خلص الوقت!</div><div class="crown" style="color:${w.color}">${esc(w.name)}</div><div class="status">فاز بالمبارزة</div></div></div>`}
+    }
+  }
+  return topBar(`<span class="chip">${esc(c.n)}</span><button class="btn-ghost" data-a="pause" style="min-height:40px;padding:6px 14px">⏸ إيقاف</button>`)+`
+  <div class="stage"><div class="duel">
+    ${side(A,'a')}
+    <div class="mid">
+      <div class="cattitle">${esc(c.n)}</div>
+      <div class="frame">${center}</div>
+      <div>${G.phase==='duel'?`<div class="heard" id="heard">${esc(D.heard||'')}</div><div class="judge"><button class="btn-ok" data-a="hit">✓ صح <small>(مسافة)</small></button><button class="btn-amber" data-a="pass">باس <small>(P)</small></button></div>`
+        :`<div class="judge"><button class="btn-gold" data-a="force">يلا ابدأوا</button></div>`}</div>
+    </div>
+    ${side(B,'b')}
+  </div></div>`;
+}
+function loadTxt(){const D=G.duel;if(!D||!D.load)return '';const l=D.load;return l.done>=l.total?`${l.ok} صورة جاهزة`:`تحميل الصور ${l.done}/${l.total}`}
+function paintLoad(){const e=$('#loadtxt');if(e)e.textContent=loadTxt()}
+function paintHeard(){const e=$('#heard');if(e&&G.duel)e.textContent=G.duel.heard?('سمعت: '+G.duel.heard):''}
+function fmt(ms){const s=Math.max(0,ms)/1000;return s>=10?String(Math.ceil(s)):s.toFixed(1)}
+function paintClocks(){const D=G.duel;if(!D)return;['a','b'].forEach(k=>{const e=document.getElementById('clk-'+k);if(e){e.textContent=fmt(D.clk[k]);e.classList.toggle('low',D.clk[k]<=10000&&G.phase==='duel')}})}
+function rEnd(){
+  const r=ranking();const w=r[0];
+  return topBar('')+`<div class="stage"><div class="endwrap"><div>
+    <div class="mut" style="font-size:26px;font-weight:800">صاحب الأرضية</div>
+    <div class="crown" style="color:${w.color}">👑 ${esc(w.name)}</div>
+    <div class="rank" style="margin:22px auto">${r.map((p,i)=>`<div class="st"><span class="dot" style="background:${p.color}"></span><span>${i+1}. ${esc(p.name)}</span><span class="n">${cellsOf(p.id).length}</span></div>`).join('')}</div>
+    <button class="btn-gold" data-a="again" style="font-size:22px">لعبة جديدة</button>
+  </div></div></div>`;
+}
+
+/* ---------- host input ---------- */
+app.addEventListener('click',e=>{
+  audio();
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.set){const k=b.dataset.set,v=b.dataset.v;G.settings[k]=k==='mode'?v:+v;render();sync();return}
+  if(b.dataset.kick){const id=b.dataset.kick;delete G.players[id];G.order=G.order.filter(x=>x!==id);if(CONN[id]){try{CONN[id].send(JSON.stringify({t:'view',v:{phase:'kicked'}}))}catch(_){}}render();sync();return}
+  const a=b.dataset.a;
+  if(a==='bot')addBot();
+  else if(a==='topick')toPick();
+  else if(a==='lobby')resetToLobby();
+  else if(a==='fill')fillPicks();
+  else if(a==='start')startGame();
+  else if(a==='force')forceStart();
+  else if(a==='hit')hit();
+  else if(a==='pass')pass();
+  else if(a==='pause')togglePause();
+  else if(a==='end'){if(G.phase!=='end')endGame()}
+  else if(a==='again')resetToLobby();
+});
+function togglePause(){if(G.phase!=='duel'&&G.phase!=='ready'){return}G.paused=!G.paused;lastT=now();if(!G.paused)botMove();render();sync()}
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input'))return;
+  if(G.phase==='duel'){if(e.code==='Space'){e.preventDefault();hit()}else if(e.key==='p'||e.key==='P'||e.key==='ب'){pass()}}
+  if(e.key==='Escape')togglePause();
+});
+window.__host={G,addBot,toPick,fillPicks,startGame,forceStart,hit,pass,act,chooseTarget,contChoice,targetsOf,cellsOf,CAT};
+
+render();
+loadScript(QR_SRC).then(()=>{if(G.phase==='lobby')drawQR()});
+hostNet();
+buildIndex(p=>{idxProg=p;if(G.phase==='lobby')render()}).then(()=>{render();sync()});
+}
+
+/* =========================================================
+   =====================  التلفون  =========================
+   ========================================================= */
+function startPhone(){
+const app=$('#app');
+let PID=LS.get('ardiyeh-pid');if(!PID){PID='p'+Math.random().toString(36).slice(2,10);LS.set('ardiyeh-pid',PID)}
+let NAME=LS.get('ardiyeh-name')||'';
+let conn=null,peer=null,joined=false,V=null,CLK=null,status='';
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const MIC={rec:null,on:false,want:false,denied:false,test:false,lastHeard:0,len:0,top:{},cut:{idx:-1,len:0},iid:null,forms:null,sent:null,heard:''};
+
+function micStart(){
+  if(!SR||MIC.denied)return;MIC.want=true;if(MIC.rec)return;
+  try{
+    const r=new SR();r.lang='ar-JO';r.continuous=true;r.interimResults=true;r.maxAlternatives=5;
+    r.onstart=()=>{MIC.on=true;MIC.len=0;MIC.top={};MIC.cut={idx:-1,len:0};paintMic()};
+    r.onresult=onRes;
+    r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){MIC.denied=true;MIC.want=false;render()}};
+    r.onend=()=>{MIC.on=false;MIC.rec=null;paintMic();if(MIC.want)setTimeout(micStart,120)};
+    MIC.rec=r;r.start();
+  }catch(e){MIC.rec=null}
+}
+function micStop(){MIC.want=false;try{MIC.rec&&MIC.rec.abort()}catch(e){}MIC.rec=null;MIC.on=false}
+function micItem(iid,forms){if(MIC.iid===iid){MIC.forms=forms;return}MIC.iid=iid;MIC.forms=forms;MIC.sent=null;MIC.heard='';
+  const last=MIC.len-1;MIC.cut={idx:last,len:last>=0?(MIC.top[last]||0):0};paintHeardP()}
+function onRes(ev){
+  MIC.len=ev.results.length;
+  for(let i=ev.resultIndex;i<ev.results.length;i++){
+    const res=ev.results[i];const top=res[0]?res[0].transcript:'';MIC.top[i]=top.length;
+    if(i<MIC.cut.idx)continue;
+    let alts=[];for(let j=0;j<res.length;j++)alts.push(res[j].transcript||'');
+    if(i===MIC.cut.idx)alts=alts.map(a=>a.slice(MIC.cut.len));
+    alts=alts.filter(a=>a.trim());if(!alts.length)continue;
+    MIC.heard=alts[0].trim();paintHeardP();
+    if(!MIC.forms||!MIC.iid||MIC.sent===MIC.iid)continue;
+    if(alts.some(a=>isMatch(a,MIC.forms))){MIC.sent=MIC.iid;tx({t:'hit',iid:MIC.iid});flashP('ok');continue}
+    if(alts.some(a=>isPass(a))){MIC.sent=MIC.iid;tx({t:'pass',iid:MIC.iid});continue}
+  }
+  if(MIC.heard&&V&&V.d&&V.d.iid&&MIC.forms&&now()-MIC.lastHeard>350){MIC.lastHeard=now();tx({t:'heard',iid:V.d.iid,x:MIC.heard})}
+}
+
+/* ---------- network ---------- */
+function tx(m){if(conn&&conn.open){try{conn.send(JSON.stringify(m))}catch(e){}}}
+async function connect(){
+  status='بتصل…';render();
+  const ok=await loadScript(PEER_SRC);
+  if(!ok||typeof Peer==='undefined'){status='ما قدرت أحمّل مكتبة الاتصال. تأكد من الإنترنت.';render();return}
+  const go=()=>{
+    try{peer&&peer.destroy()}catch(_){}
+    peer=new Peer(undefined,{debug:0});
+    peer.on('open',()=>{
+      conn=peer.connect(PEER_PREFIX+JOIN.toLowerCase(),{reliable:true});
+      conn.on('open',()=>{status='';tx({t:'hello',pid:PID,name:NAME});});
+      conn.on('data',d=>{let m;try{m=typeof d==='string'?JSON.parse(d):d}catch(e){return}onData(m)});
+      conn.on('close',()=>{status='انقطع الاتصال… برجع أوصل';render();setTimeout(go,1500)});
+      conn.on('error',()=>{});
+    });
+    peer.on('error',e=>{status=e&&e.type==='peer-unavailable'?'الرمز غلط أو الشاشة الرئيسية مسكّرة.':'مشكلة بالاتصال، بحاول من جديد…';render();setTimeout(go,2500)});
+  };
+  go();
+}
+function onData(m){
+  if(m.t==='view'){const old=V;V=m.v;onView(old);render();return}
+  if(m.t==='clk'){CLK=m;paintClockP();return}
+}
+function onView(old){
+  const d=V&&V.d;
+  const amDuelist=d&&d.role!=='spec'&&(V.phase==='ready'||V.phase==='duel');
+  if(!amDuelist&&MIC.want&&!MIC.test)micStop();
+  if(amDuelist&&V.phase==='duel'&&!MIC.want&&SR&&!MIC.denied)micStart();
+  if(d&&d.forms&&d.iid)micItem(d.iid,d.forms);else if(MIC.forms){MIC.forms=null}
+  if(old&&old.phase!==V.phase&&navigator.vibrate)try{navigator.vibrate(40)}catch(e){}
+}
+
+/* ---------- rendering ---------- */
+function ptop(){return `<div class="ph-top"><div class="logo"><i><b></b><b></b><b></b><b></b></i>الأرضية</div>${V&&V.me?`<span class="me"><span class="dot" style="background:${V.me.color}"></span>${esc(V.me.name)}</span>`:''}</div>`}
+const instr=(t,c)=>`<div class="instr" style="${c?`border-color:${c}`:''}">${t}</div>`;
+function miniHTML(mn,click){return `<div class="mini" style="grid-template-columns:repeat(${mn.cols},minmax(0,1fr))">${Array.from({length:mn.cols*mn.rows},(_,i)=>{const c=mn.cells[i];if(!c)return '<button class="void" disabled></button>';
+  return `<button style="--c:${c.col}" class="${c.t?'tgt':''}" ${click&&c.t?`data-tgt="${c.i}"`:'disabled'}>${esc(c.n)}<br><small>${esc(c.k)}</small></button>`}).join('')}</div>`}
+function render(){
+  let h=ptop();
+  if(!joined){
+    h+=`<div class="ph-big" style="margin-top:20px">أهلاً 👋</div>
+    <label class="mut" style="font-weight:700">اسمك
+      <input id="nm" maxlength="14" value="${esc(NAME)}" placeholder="مثلاً: أبو سند" autocomplete="off"></label>
+    <button class="btn-gold ph-btn" data-a="join">ادخل اللعبة</button>
+    ${SR?'<div class="mut" style="text-align:center">رح يطلب منك إذن المايك — اسمحله عشان تجاوب بصوتك.</div>':'<div class="instr" style="border-color:var(--amber)">المايك مش مدعوم بهالمتصفح. افتح الرابط من Chrome. بتقدر تلعب، بس جوابك رح يأكده الباقي.</div>'}
+    <div class="mut" style="text-align:center">الغرفة: <b>${esc(JOIN)}</b></div>`;
+    app.innerHTML=`<div id="phone">${h}</div>`;return;
+  }
+  if(status)h+=instr(esc(status),'var(--amber)');
+  if(!V){h+=instr('بستنى الشاشة الرئيسية…');app.innerHTML=`<div id="phone">${h}</div>`;return}
+  if(V.paused)h+=instr('⏸ اللعبة متوقفة مؤقتاً','var(--amber)');
+  const ph=V.phase;
+  if(ph==='late')h+=instr('اللعبة بلّشت. استنى الجولة الجاية.');
+  else if(ph==='full')h+=instr('الغرفة مليانة (12 لاعب).');
+  else if(ph==='kicked')h+=instr('انشلت من الغرفة.');
+  else if(ph==='lobby'){h+=instr('دخلت! استنوا لحد ما الكل يدخل.')+`<div class="plist">${(V.players||[]).map(p=>`<span class="pl"><span class="dot" style="background:${p.c}"></span>${esc(p.n)}</span>`).join('')}</div>`
+    +(SR?`<button class="btn-ghost" data-a="testmic">🎤 جرّب المايك</button><div class="ph-heard" id="ph-heard">${esc(MIC.heard)}</div>`:'')}
+  else if(ph==='pick'){
+    const left=V.per-V.mine.length;
+    h+=instr(left>0?`اختار ${V.per===1?'فئتك':left+' فئات'} — هاي أرضك اللي رح تدافع عنها`:'✓ تمام! بتقدر تغيّر لحد ما تبلش اللعبة','var(--gold)');
+    h+=`<div class="ph-cats">${V.cats.map(c=>{const mine=V.mine.includes(c.k);const dis=!c.ok||(c.by&&!mine);
+      return `<button class="cat ${mine?'mine':''} ${dis?'off':''}" data-pick="${c.k}" ${dis?'disabled':''} style="${c.cv?`background-image:url('${esc(c.cv)}')`:c.k==='colors'?'background:conic-gradient(#ff4d6d,#ffcf3a,#7cf06b,#3ec1ff,#b07cff,#ff4d6d)':''}">${c.by?`<span class="by" style="background:${c.by}">محجوزة</span>`:''}<span class="nm">${mine?'✓ ':''}${esc(c.n)}</span></button>`}).join('')}</div>`;
+  }
+  else if(ph==='board'||ph==='spin'){h+=instr(ph==='spin'?'🎲 القرعة… عينك على الشاشة':'شوف الأرضية على الشاشة')+miniHTML(V.mini,false)}
+  else if(ph==='choose'){
+    if(V.turn.me)h+=instr('دورك! اختار مربع جنبك تتحدّاه — المربعات اللي بتلمع','var(--gold)')+miniHTML(V.mini,true);
+    else h+=instr(`<span style="color:${V.turn.c}">${esc(V.turn.n)}</span> بيختار مين يتحدّى…`)+miniHTML(V.mini,false);
+  }
+  else if(ph==='ready'||ph==='duel')h+=rDuelP();
+  else if(ph==='result'&&V.r){const r=V.r;
+    h+=`<div class="ph-big" style="color:${r.wc}">${r.me==='w'?'فزت! 🎉':r.me==='l'?'خسرت 😅':esc(r.w)+' فاز'}</div>`;
+    if(r.me==='l'&&r.out)h+=instr('طلعت من اللعبة — بس بتقدر تضل تحكم وتأكد الأجوبة 😉');
+    if(r.choice)h+=`<button class="btn-gold ph-btn" data-cont="go">⚔️ كمّل تحدي</button><button class="btn-ghost ph-btn" data-cont="spin">🎲 قرعة</button>`;
+  }
+  else if(ph==='end'){h+=`<div class="ph-big">خلصت اللعبة!</div><div class="rank">${(V.rank||[]).map((p,i)=>`<div class="st"><span class="dot" style="background:${p.c}"></span><span>${i+1}. ${esc(p.n)}</span><span class="n">${p.k}</span></div>`).join('')}</div>`}
+  app.innerHTML=`<div id="phone">${h}</div>`;
+  paintClockP();
+}
+function rDuelP(){
+  const d=V.d;let h='';
+  const actName=d.act==='a'?d.A:d.B;
+  if(d.role==='spec'){
+    h+=`<div class="turnbar"><span class="${V.phase==='duel'&&d.act==='a'?'act':''}" style="--c:${d.A.c}">${esc(d.A.n)}</span><span class="${V.phase==='duel'&&d.act==='b'?'act':''}" style="--c:${d.B.c}">${esc(d.B.n)}</span></div>`;
+    if(V.phase==='ready')return h+instr(`مبارزة على «${esc(d.cat)}» — بلّشت قريب`);
+    h+=instr(`إذا ${esc(actName.n)} حكى الجواب صح والمايك ما لقطه، اكبس ✓`,'var(--ok)');
+    h+=`<div class="ph-ans">${esc(d.ans||'…')}</div>`;
+    h+=`<button class="btn-ok ph-btn" data-a="confirm" ${d.st!=='play'||CONF===d.iid?'disabled':''}>✓ حكى صح</button>`;
+    return h;
+  }
+  const me=d.role==='a'?d.A:d.B,op=d.role==='a'?d.B:d.A;
+  h+=`<div class="turnbar"><span class="${V.phase==='duel'&&d.act===d.role?'act':''}" style="--c:${me.c}">أنت</span><span class="${V.phase==='duel'&&d.act!==d.role?'act':''}" style="--c:${op.c}">${esc(op.n)}</span></div>`;
+  if(V.phase==='ready'){
+    if(d.count>0)return h+`<div class="ph-big" style="font-size:120px">${d.count}</div>`;
+    h+=instr(`مبارزة على «${esc(d.cat)}» ضد ${esc(op.n)}`,'var(--gold)');
+    h+=d.rd?`<div class="ph-big">✓ جاهز</div><div class="mut" style="text-align:center">بستنى ${esc(op.n)}…</div>`:`<button class="btn-gold ph-btn" data-a="ready">🎤 جاهز!</button>`;
+    h+=SR?(MIC.denied?instr('المايك مرفوض — اسمحله من إعدادات الموقع. الباقي رح يأكدوا أجوبتك.','var(--bad)'):`<div class="mic ${MIC.on?'on':''}" id="mic"><i></i><span>${MIC.on?'المايك شغّال':'المايك رح يشتغل لما تكبس جاهز'}</span></div>`)
+      :instr('المايك مش مدعوم هون — احكي الجواب بصوت عالي والباقي بيأكدوه.','var(--amber)');
+    return h;
+  }
+  const mine=d.act===d.role;
+  h+=`<div class="ph-clock" id="ph-clock">--</div>`;
+  if(mine){
+    h+=instr(d.st==='play'?'دورك! احكي اسم الصورة اللي على الشاشة':d.st==='pass'?'باس… الصورة الجاية بعد شوي':'✓','var(--gold)');
+    h+=`<div class="mic ${MIC.on?'on':''}" id="mic"><i></i><span>${MIC.on?'بسمعك…':SR&&!MIC.denied?'بشغّل المايك…':'المايك مطفي'}</span></div>`;
+    h+=`<div class="ph-heard" id="ph-heard">${esc(MIC.heard)}</div>`;
+    h+=`<button class="btn-amber ph-btn" data-a="pass" ${d.st!=='play'?'disabled':''}>باس (−3 ثواني)</button>`;
+  }else{
+    h+=instr(`دور ${esc(op.n)} — ساعتك واقفة`);
+    if(d.ans)h+=`<div class="ph-ans">${esc(d.ans)}</div>`;
+  }
+  return h;
+}
+let CONF=null;
+function paintClockP(){
+  const e=document.getElementById('ph-clock');if(!e||!CLK||!V||!V.d)return;
+  const v=V.d.role==='a'?CLK.a:CLK.b;e.textContent=v>=10?String(Math.ceil(v)):v.toFixed(1);e.classList.toggle('low',v<=10);
+  if(V.d.act!==CLK.act){V.d.act=CLK.act}
+}
+function paintMic(){const e=document.getElementById('mic');if(e){e.classList.toggle('on',MIC.on);const s=e.querySelector('span');if(s)s.textContent=MIC.on?'بسمعك…':'المايك مطفي'}}
+function paintHeardP(){const e=document.getElementById('ph-heard');if(e)e.textContent=MIC.heard}
+function flashP(){if(navigator.vibrate)try{navigator.vibrate([30,40,30])}catch(e){}}
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const a=b.dataset.a;
+  if(a==='join'){const v=($('#nm').value||'').trim();if(!v){$('#nm').focus();return}NAME=v.slice(0,14);LS.set('ardiyeh-name',NAME);joined=true;
+    if(SR&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){navigator.mediaDevices.getUserMedia({audio:true}).then(s=>s.getTracks().forEach(t=>t.stop())).catch(()=>{})}
+    connect();render();return}
+  if(a==='testmic'){MIC.heard='احكي إشي…';MIC.test=true;MIC.iid=null;MIC.forms=null;micStart();setTimeout(()=>{MIC.test=false;if(!(V&&V.d&&V.d.role!=='spec'))micStop();paintHeardP()},6000);render();return}
+  if(a==='ready'){micStart();tx({t:'ready'});return}
+  if(a==='pass'&&V&&V.d){tx({t:'pass',iid:V.d.iid});return}
+  if(a==='confirm'&&V&&V.d){CONF=V.d.iid;tx({t:'confirm',iid:V.d.iid});b.disabled=true;return}
+  if(b.dataset.pick){tx({t:'pick',k:b.dataset.pick});return}
+  if(b.dataset.tgt){tx({t:'target',cell:+b.dataset.tgt});return}
+  if(b.dataset.cont){tx({t:'cont',v:b.dataset.cont});return}
+});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nm'){const b=document.querySelector('[data-a=join]');b&&b.click()}});
+window.__phone={get V(){return V},MIC,tx};
+render();
+}
+}
+</script>
+</body>
+</html>
