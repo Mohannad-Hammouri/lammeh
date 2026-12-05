@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حسابي · لمّة</title>
+<meta name="theme-color" content="#07060c">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2307060c'/%3E%3Ccircle cx='23' cy='23' r='9.5' fill='%23ff7ac6'/%3E%3Ccircle cx='41' cy='23' r='9.5' fill='%23ffc23d'/%3E%3Ccircle cx='23' cy='41' r='9.5' fill='%2339d4ff'/%3E%3Ccircle cx='41' cy='41' r='9.5' fill='%237cf29a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Lalezar&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+main{min-height:70vh;display:grid;place-items:center;padding:60px 0 0}
+.box{width:100%;max-width:460px;padding:34px 30px 30px}
+.box h1{font-size:44px;margin-bottom:6px}
+.box .lead{color:var(--mute);line-height:1.8;font-size:15.5px;margin-bottom:24px}
+.step{display:none}.step.on{display:block;animation:in .5s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.step .btn{margin-top:14px}
+.link{background:none;border:0;color:var(--mute);font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline;margin-top:16px}
+.dev{margin-top:12px;font-size:13.5px;color:var(--gold);font-weight:600}
+.plan-card{border-radius:22px;padding:22px;margin:4px 0 20px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.plan-card .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.plan-card b{font-family:var(--disp);font-weight:400;font-size:30px}
+.plan-card p{color:var(--mute);font-size:14.5px;margin-top:8px;line-height:1.7}
+.plan-card.plus{border-color:rgba(255,122,198,.4);background:linear-gradient(140deg,rgba(255,122,198,.12),rgba(255,194,61,.06))}
+.plan-card.pass{border-color:rgba(255,194,61,.4);background:rgba(255,194,61,.07)}
+.who{color:var(--dim);font-size:14px;margin-bottom:16px;direction:ltr;text-align:right}
+.actions{display:flex;flex-direction:column;gap:10px}
+.welcome{text-align:center;padding:10px 0 4px}
+.welcome .big{font-size:54px}
+.spin{width:30px;height:30px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:var(--pink);animation:sp 1s linear infinite;margin:10px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+<script src="/assets/site.js"></script>
+</head>
+<body>
+<div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="nav"><div class="nav-in">
+ <a class="logo" href="/" aria-label="لمّة"><span class="mark"><i></i><i></i><i></i><i></i></span><b>لمّة</b></a>
+ <div class="nav-r"><a class="btn hide-sm" href="/">الألعاب</a><a class="btn plus-pill" href="/plus/">✨ لمّة+</a></div>
+</div></header>
+
+<main class="wrap">
+ <div class="card box">
+  <!-- 1: email -->
+  <div class="step" id="s-email">
+   <h1 class="disp">أهلاً فيك</h1>
+   <p class="lead">اكتب إيميلك وبنبعتلك كود دخول. ما في كلمة سر تتذكرها.</p>
+   <form id="f-email" novalidate>
+    <input class="field" id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" dir="ltr" required>
+    <button class="btn solid big wide" type="submit">ابعتلي كود</button>
+    <div class="msg" id="m-email"></div>
+   </form>
+  </div>
+  <!-- 2: code -->
+  <div class="step" id="s-code">
+   <h1 class="disp">شيّك إيميلك</h1>
+   <p class="lead">بعتنالك كود من 6 أرقام على <b id="sentTo" dir="ltr"></b></p>
+   <form id="f-code" novalidate>
+    <input class="field code" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" required>
+    <button class="btn solid big wide" type="submit">دخول</button>
+    <div class="msg" id="m-code"></div>
+    <div class="dev" id="dev"></div>
+   </form>
+   <button class="link" id="back" type="button">غيّر الإيميل</button>
+  </div>
+  <!-- 3: account -->
+  <div class="step" id="s-acc">
+   <div id="welcome"></div>
+   <h1 class="disp">حسابي</h1>
+   <div class="who" id="who"></div>
+   <div class="plan-card" id="planCard"></div>
+   <div class="actions" id="actions"></div>
+   <button class="link" id="logout" type="button">تسجيل خروج</button>
+  </div>
+ </div>
+</main>
+
+<footer class="foot">
+ <a class="logo" href="/"><span class="mark"><i></i><i></i><i></i><i></i></span><b>لمّة</b></a>
+ <nav><a href="/terms/">الشروط</a><a href="/privacy/">الخصوصية</a><a href="/refund/">الاسترجاع</a></nav>
+</footer>
+
+<script>
+(async()=>{
+ const $=s=>document.querySelector(s);
+ const qs=new URLSearchParams(location.search);
+ const buy=qs.get('buy'),welcome=qs.get('welcome');
+ const show=id=>{document.querySelectorAll('.step').forEach(s=>s.classList.toggle('on',s.id===id))};
+ const ERR={invalid_email:'الإيميل مش مزبوط.',wait:'استنى دقيقة قبل ما تطلب كود جديد.',mail_failed:'ما زبط نبعت الإيميل. جرّب كمان شوي.',mail_not_configured:'إرسال الإيميلات لسا مش مفعّل.',
+  expired:'الكود خلص وقته. اطلب كود جديد.',too_many:'محاولات كتير. اطلب كود جديد.',wrong_code:'الكود غلط.',bad_request:'تأكد من الكود.'};
+ const err=(el,code)=>{el.className='msg err';el.textContent=ERR[code]||'صار خطأ. جرّب كمان مرة.'};
+ const fmt=ms=>new Date(ms).toLocaleString('ar',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'});
+ const left=ms=>{const h=Math.max(0,Math.round((ms-Date.now())/3600000));return h<1?'أقل من ساعة':h===1?'ساعة':h===2?'ساعتين':h<=10?h+' ساعات':h+' ساعة'};
+
+ let email='';
+ $('#f-email').addEventListener('submit',async e=>{
+  e.preventDefault();const m=$('#m-email');m.textContent='';
+  email=$('#email').value.trim().toLowerCase();
+  const b=e.submitter||$('#f-email button');b.disabled=true;
+  const r=await api('/api/auth/start',{method:'POST',body:{email}});b.disabled=false;
+  if(!r.ok)return err(m,r.error);
+  $('#sentTo').textContent=email;$('#dev').textContent=r.devCode?'كود تجريبي (وضع الاختبار): '+r.devCode:'';
+  show('s-code');setTimeout(()=>$('#code').focus(),60);
+ });
+ $('#code').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if(e.target.value.length===6)$('#f-code').requestSubmit()});
+ $('#f-code').addEventListener('submit',async e=>{
+  e.preventDefault();const m=$('#m-code');m.textContent='';
+  const r=await api('/api/auth/verify',{method:'POST',body:{email,code:$('#code').value}});
+  if(!r.ok){$('#code').value='';return err(m,r.error)}
+  if(buy==='pass'||buy==='plus'){location.href='/plus/?buy='+buy;return}
+  render(r);
+ });
+ $('#back').addEventListener('click',()=>show('s-email'));
+ $('#logout').addEventListener('click',async()=>{await api('/api/auth/logout',{method:'POST'});location.href='/account/'});
+
+ function render(me){
+  $('#who').textContent=me.email;
+  const pc=$('#planCard'),ac=$('#actions');pc.className='plan-card '+me.plan;ac.innerHTML='';
+  if(me.plan==='plus'){
+   const cancel=me.status==='cancel_scheduled';
+   pc.innerHTML=`<div class="row"><b>لمّة+</b><span class="badge">✨ مفعّل</span></div><p>${cancel?'ألغيت التجديد. بيضل كل إشي مفتوح لحد ':'بيتجدد لحاله. مفتوح لحد '}${fmt(me.until)}.</p>`;
+   if(me.hasPortal){const b=document.createElement('button');b.className='btn big wide';b.type='button';b.textContent='إدارة الاشتراك والفواتير';
+    b.onclick=async()=>{b.disabled=true;const r=await api('/api/portal',{method:'POST'});b.disabled=false;if(r.url)location.href=r.url;else alert('ما زبط نفتح صفحة الاشتراك. جرّب كمان شوي.')};ac.append(b)}
+  }else if(me.plan==='pass'){
+   pc.innerHTML=`<div class="row"><b>يوم سهرة</b><span class="badge">🎟️ شغّال</span></div><p>كل إشي مفتوح. باقي ${left(me.until)} (لحد ${fmt(me.until)}).</p>`;
+   ac.innerHTML=`<a class="btn solid big wide" href="/">يلا نلعب</a><a class="btn big wide" href="/plus/">بدك أوفر؟ شوف لمّة+</a>`;
+  }else{
+   pc.innerHTML=`<div class="row"><b>مجاني</b><span class="badge">حتى 5 لاعبين</span></div><p>كل الألعاب مفتوحة. افتح كل اللاعبين والفقرات بيوم سهرة أو لمّة+.</p>`;
+   ac.innerHTML=`<a class="btn solid big wide" href="/plus/">✨ افتح كل إشي</a><a class="btn big wide" href="/">رجوع للألعاب</a>`;
+  }
+  show('s-acc');
+ }
+
+ async function waitActivation(kind){
+  const w=$('#welcome');w.innerHTML=`<div class="welcome"><div class="spin"></div><p class="lead" style="margin:6px 0 18px">جاري تفعيل ${kind==='pass'?'يوم السهرة':'الاشتراك'}…</p></div>`;
+  for(let i=0;i<20;i++){const me=await api('/api/me');if(me.plan!=='free'){w.innerHTML=`<div class="welcome"><div class="big">🎉</div><p class="lead" style="margin:4px 0 18px">تم! كل إشي صار مفتوح. سهرة حلوة.</p></div>`;render(me);history.replaceState(null,'','/account/');return}
+   await new Promise(r=>setTimeout(r,2000))}
+  w.innerHTML=`<div class="welcome"><p class="lead" style="margin:4px 0 18px">الدفع وصل، والتفعيل بياخد دقيقة. حدّث الصفحة بعد شوي.</p></div>`;
+ }
+
+ const me=await api('/api/me');
+ if(me.loggedIn){
+  if(buy==='pass'||buy==='plus'){location.href='/plus/?buy='+buy;return}
+  render(me);if(welcome)waitActivation(welcome);
+ }else{show('s-email');setTimeout(()=>$('#email').focus(),60)}
+})();
+</script>
+</body>
+</html>

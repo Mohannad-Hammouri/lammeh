@@ -59,7 +59,9 @@ button{font:inherit;color:inherit}
 .btn-ghost.rolling .d{animation:dice .5s linear infinite}
 @keyframes dice{to{transform:rotate(-360deg)}}
 .pill{height:42px;display:inline-flex;align-items:center;padding:0 14px;border-radius:14px;font-size:13.5px;font-weight:600;color:var(--mute);border:1px solid var(--line)}
-@media(max-width:560px){.pill{display:none}.btn-ghost .t{display:none}.btn-ghost{width:44px;padding:0;justify-content:center}}
+.plusb{color:#0a0910;font-weight:700;border:0;background:linear-gradient(100deg,#ff7ac6,#ffc23d);box-shadow:0 10px 30px -12px #ff7ac6}
+.plusb:hover{background:linear-gradient(100deg,#ff7ac6,#ffc23d);transform:translateY(-1px)}
+@media(max-width:560px){.pill{display:none}.btn-ghost .t{display:none}.btn-ghost{width:44px;padding:0;justify-content:center}.plusb{width:auto;padding:0 14px}.nav-r{gap:8px}}
 
 /* ===== hero ===== */
 .hero{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:18px 24px 0}
@@ -211,6 +213,7 @@ button{font:inherit;color:inherit}
 @media(max-width:780px){.how{grid-template-columns:1fr}}
 
 .foot{position:relative;z-index:2;max-width:1280px;margin:110px auto 0;padding:28px 24px 44px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);color:var(--dim);font-size:14px}
+.foot .fl{display:flex;gap:18px;flex-wrap:wrap}.foot .fl a:hover{color:var(--ink)}
 .foot .logo b{font-size:24px}.foot .mark{width:32px;height:32px}.foot .mark i{width:14px;height:14px}
 
 /* scroll reveal */
@@ -290,7 +293,8 @@ button{font:inherit;color:inherit}
   <a class="logo" href="#top" aria-label="لمّة"><span class="mark"><i></i><i></i><i></i><i></i></span><b>لمّة</b></a>
   <div class="nav-r">
    <button class="btn-ghost" id="rnd" type="button" aria-label="اختار لعبة عشوائية"><span class="d">🎲</span><span class="t">اختار عشوائي</span></button>
-   <span class="pill" id="count"></span>
+   <a class="btn-ghost acc" href="./account/" id="accBtn" aria-label="حسابي"><span class="d">👤</span><span class="t">حسابي</span></a>
+   <a class="btn-ghost plusb" href="./plus/">✨ لمّة+</a>
   </div>
  </div>
 </header>
@@ -322,6 +326,7 @@ button{font:inherit;color:inherit}
 
 <footer class="foot">
  <a class="logo" href="#top"><span class="mark"><i></i><i></i><i></i><i></i></span><b>لمّة</b></a>
+ <nav class="fl"><a href="./plus/">لمّة+</a><a href="./terms/">الشروط</a><a href="./privacy/">الخصوصية</a><a href="./refund/">الاسترجاع</a></nav>
  <span>ألعاب السهرة · صُنعت للّمّات الحلوة</span>
 </footer>
 
@@ -756,7 +761,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const metaTheme=document.querySelector('meta[name=theme-color]');
 
-$('#count').textContent=GAMES.length+' لعبة';
+fetch('./api/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(m=>{if(m&&m.loggedIn){const t=$('#accBtn .t');if(t)t.textContent=m.plan==='free'?'حسابي':'حسابي ✨'}}).catch(()=>{});
 $('#allSub').textContent=GAMES.length+' لعبة لكل الأعمار والأمزجة';
 
 /* ---------- ambient backdrop ---------- */
